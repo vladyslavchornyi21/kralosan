@@ -1,4 +1,4 @@
-/* CLIPVOLT — інтерфейс: меню, появи, кроки, пакети, конструктор, заявка */
+/* KRALOSAN — інтерфейс: меню, появи, кроки, пакети, конструктор, заявка */
 (function () {
   'use strict';
   var d = document, root = d.documentElement;
@@ -173,7 +173,7 @@
       var data = {};
       new FormData(form).forEach(function (v, k) { data[k] = v; });
       /* TODO: підключити відправку (Telegram-бот, e-mail або CRM). Поки що — лише в консоль. */
-      console.info('Заявка CLIPVOLT', data);
+      console.info('Заявка KRALOSAN', data);
       $('.lf-ok', form).hidden = false;
       form.reset();
       if (packSel) packSel.value = 'Surge';
