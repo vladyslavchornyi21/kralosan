@@ -39,11 +39,11 @@
   }
 
   var palettes = [
-    ['#7C3AED', '#FF2BD6'], ['#22E1FF', '#7C3AED'], ['#A855F7', '#C6FF3D'],
-    ['#FF2BD6', '#22E1FF'], ['#5B21B6', '#FF2BD6'], ['#C084FC', '#22E1FF']
+    ['#7C3AED', '#9D5CFF'], ['#22E1FF', '#7C3AED'], ['#A855F7', '#C6FF3D'],
+    ['#9D5CFF', '#22E1FF'], ['#5B21B6', '#9D5CFF'], ['#C084FC', '#22E1FF']
   ];
   var hooks = ['ВІН ЦЕ ЗРОБИВ?!', '1 HP КЛАТЧ', 'ЧАТ У ШОЦІ', 'НАЙКРАЩИЙ ФЕЙЛ', 'ДОНАТ НА 10К', 'ЦЕ ЛЕГЕНДА', 'ACE ЗА 6 СЕК', 'НЕ ВІРЮ'];
-  var plats = [['TikTok', '#22E1FF'], ['Reels', '#FF2BD6'], ['Shorts', '#FF3B5C']];
+  var plats = [['TikTok', '#22E1FF'], ['Reels', '#9D5CFF'], ['Shorts', '#FF3B5C']];
 
   function clipTexture(i) {
     var p = palettes[i % palettes.length];
@@ -98,7 +98,7 @@
     for (var j = 0; j < 7; j++) { var y = h * .5 + Math.pow(j / 6, 1.8) * h * .5; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
     /* сонце */
     var sg = g.createLinearGradient(0, h * .12, 0, h * .48);
-    sg.addColorStop(0, '#FF2BD6'); sg.addColorStop(1, '#7C3AED');
+    sg.addColorStop(0, '#9D5CFF'); sg.addColorStop(1, '#7C3AED');
     g.fillStyle = sg; g.beginPath(); g.arc(w / 2, h * .48, 130, Math.PI, 0); g.fill();
     g.fillStyle = '#0A0518'; for (var s = 0; s < 5; s++) g.fillRect(w / 2 - 140, h * .3 + s * 18, 280, 4 + s * 1.5);
     /* LIVE + вебка */
@@ -141,7 +141,7 @@
     root.add(m); return m;
   }
   var rings = [
-    ring(4.4, 0xFF2BD6, [.28, .18], .55),
+    ring(4.4, 0x9D5CFF, [.28, .18], .55),
     ring(5.4, 0xA855F7, [-.2, -.12], .45),
     ring(6.5, 0x22E1FF, [.12, .3], .25)
   ];
@@ -169,7 +169,7 @@
   /* ── частинки ── */
   var P = window.innerWidth < 700 ? 500 : 1100;
   var pos = new Float32Array(P * 3), col = new Float32Array(P * 3);
-  var cA = new THREE.Color(0xA855F7), cB = new THREE.Color(0xFF2BD6), cC = new THREE.Color(0x22E1FF), tmp = new THREE.Color();
+  var cA = new THREE.Color(0xA855F7), cB = new THREE.Color(0x9D5CFF), cC = new THREE.Color(0x22E1FF), tmp = new THREE.Color();
   for (var p = 0; p < P; p++) {
     var rad = 3 + Math.random() * 12, th = Math.random() * 6.283, ph = (Math.random() - .5) * 1.6;
     pos[p * 3] = Math.cos(th) * rad; pos[p * 3 + 1] = Math.sin(ph) * rad * .6; pos[p * 3 + 2] = Math.sin(th) * rad - 3;
