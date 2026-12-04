@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Оформлення пакета — kralosan.tv</title>
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#07040F">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/checkout.css?v=8">
+</head>
+<body class="co">
+<div class="grain" aria-hidden="true"></div>
+
+<header class="co-hdr">
+  <a class="logo" href="index.html" aria-label="kralosan.tv — на головну"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 2 6 18h8l-2 12 14-18h-9l1-10z" fill="currentColor"/></svg><span>KRALOSAN<b>.tv</b></span></a>
+  <ol class="steps" aria-label="Кроки оформлення">
+    <li class="on"><span>1</span>Пакет</li>
+    <li><span>2</span>Контакти</li>
+    <li><span>3</span>Оплата</li>
+  </ol>
+  <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Захищена оплата</p>
+</header>
+
+<div class="demo-bar" role="note">
+  <b>ДЕМО-РЕЖИМ</b> — гроші не списуються, дані картки нікуди не надсилаються.
+  Тестова картка <code data-fill="4242424242424242">4242 4242 4242 4242</code> (успіх) або <code data-fill="4000000000000002">4000 0000 0000 0002</code> (відмова банку), будь-яка дата й CVV.
+</div>
+
+<main class="co-main">
+  <form class="co-form" id="coForm" novalidate>
+
+    <!-- 1. ПАКЕТ -->
+    <section class="co-sec" data-step="1" aria-labelledby="s1">
+      <h2 id="s1"><span>01</span>Твій пакет</h2>
+      <div class="plans" id="plans" role="radiogroup" aria-label="Пакет"></div>
+      <div class="period co-period" role="radiogroup" aria-label="Період оплати">
+        <button type="button" role="radio" aria-checked="true" data-period="month">Щомісяця</button>
+        <button type="button" role="radio" aria-checked="false" data-period="quarter">За 3 місяці <em>−15%</em></button>
+      </div>
+    </section>
+
+    <!-- 2. КОНТАКТИ -->
+    <section class="co-sec" data-step="2" aria-labelledby="s2">
+      <h2 id="s2"><span>02</span>Контакти</h2>
+      <div class="lf-row">
+        <label class="lf"><span>Нік стрімера</span><input name="nick" required placeholder="voltage_tv" autocomplete="nickname"></label>
+        <label class="lf"><span>E-mail для чеків</span><input name="email" type="email" required placeholder="you@mail.com" autocomplete="email"></label>
+      </div>
+      <label class="lf"><span>Telegram (для чату з менеджером)</span><input name="tg" placeholder="@username"></label>
+    </section>
+
+    <!-- 3. ОПЛАТА -->
+    <section class="co-sec" data-step="3" aria-labelledby="s3">
+      <h2 id="s3"><span>03</span>Спосіб оплати</h2>
+      <div class="methods" role="radiogroup" aria-label="Спосіб оплати">
+        <label class="mth"><input type="radio" name="method" value="card" checked><span><i class="m-ico m-card"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg></i><b>Картка</b><small>Visa, Mastercard</small></span></label>
+        <label class="mth"><input type="radio" name="method" value="liqpay"><span><i class="m-ico m-lp">LP</i><b>LiqPay</b><small>Приват24, QR, картка</small></span></label>
+        <label class="mth"><input type="radio" name="method" value="apple"><span><i class="m-ico m-wallet"><svg viewBox="0 0 24 24"><path d="M16 3c0 2-1.5 3.5-3.3 3.5C12.5 4.6 14.2 3 16 3zM19.5 16.5c-.6 1.4-1.6 3.5-3 3.5-1.2 0-1.6-.8-3-.8s-1.9.8-3 .8c-1.6 0-3.5-3.2-3.5-6.3C7 10.6 8.9 9 10.6 9c1.2 0 2 .8 3 .8s1.6-.8 3.1-.8c1.1 0 2.3.6 3 1.6-2.6 1.4-2.2 5-.2 5.9z"/></svg></i><b>Apple Pay</b><small>в один дотик</small></span></label>
+        <label class="mth"><input type="radio" name="method" value="google"><span><i class="m-ico m-wallet m-g">G</i><b>Google Pay</b><small>в один дотик</small></span></label>
+      </div>
+
+      <div class="pay-pane" data-pane="card">
+        <div class="card-ui">
+          <div class="cc" id="cc" aria-hidden="true">
+            <div class="cc-top"><span class="cc-chip"></span><span class="cc-brand" id="ccBrand"></span></div>
+            <p class="cc-num" id="ccNum">•••• •••• •••• ••••</p>
+            <div class="cc-bot"><span><small>Власник</small><b id="ccName">ІМ'Я ПРІЗВИЩЕ</b></span><span><small>Діє до</small><b id="ccExp">MM/YY</b></span></div>
+          </div>
+          <div class="card-fields">
+            <label class="lf"><span>Номер картки</span><input id="fNum" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="19"></label>
+            <div class="lf-row lf-row-3">
+              <label class="lf"><span>Діє до</span><input id="fExp" inputmode="numeric" autocomplete="off" placeholder="MM/YY" maxlength="5"></label>
+              <label class="lf"><span>CVV</span><input id="fCvv" inputmode="numeric" autocomplete="off" placeholder="•••" maxlength="3" type="password"></label>
+            </div>
+            <label class="lf"><span>Ім'я на картці</span><input id="fName" autocomplete="off" placeholder="IVAN PETRENKO"></label>
+            <label class="save"><input type="checkbox" checked><span>Зберегти картку для автопродовження</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="pay-pane" data-pane="liqpay" hidden>
+        <div class="redirect-note">
+          <i class="m-ico m-lp">LP</i>
+          <p><b>Тебе буде перенаправлено на захищену сторінку LiqPay.</b> Там можна оплатити карткою, через Приват24 або QR-кодом. Після оплати ти автоматично повернешся сюди.</p>
+        </div>
+      </div>
+      <div class="pay-pane" data-pane="apple" hidden>
+        <div class="redirect-note"><i class="m-ico m-wallet"><svg viewBox="0 0 24 24"><path d="M16 3c0 2-1.5 3.5-3.3 3.5C12.5 4.6 14.2 3 16 3zM19.5 16.5c-.6 1.4-1.6 3.5-3 3.5-1.2 0-1.6-.8-3-.8s-1.9.8-3 .8c-1.6 0-3.5-3.2-3.5-6.3C7 10.6 8.9 9 10.6 9c1.2 0 2 .8 3 .8s1.6-.8 3.1-.8c1.1 0 2.3.6 3 1.6-2.6 1.4-2.2 5-.2 5.9z"/></svg></i><p><b>Оплата через Apple Pay.</b> Підтвердиш платіж Face ID або Touch ID на своєму пристрої.</p></div>
+      </div>
+      <div class="pay-pane" data-pane="google" hidden>
+        <div class="redirect-note"><i class="m-ico m-wallet m-g">G</i><p><b>Оплата через Google Pay.</b> Обереш збережену картку у вікні Google і підтвердиш платіж.</p></div>
+      </div>
+
+      <label class="agree"><input type="checkbox" id="agree" required><span>Погоджуюсь з <a href="#" onclick="return false">умовами сервісу</a> та щомісячним автопродовженням. Скасувати можна будь-коли в кабінеті.</span></label>
+      <p class="co-err" id="coErr" role="alert" hidden></p>
+      <button class="btn btn-neon btn-lg btn-block pay-btn" type="submit" id="payBtn">Оплатити <span id="payAmt">$389</span></button>
+      <p class="pay-sub" id="paySub"></p>
+    </section>
+  </form>
+
+  <!-- ПІДСУМОК -->
+  <aside class="summary" aria-label="Підсумок замовлення">
+    <p class="sum-lbl">Замовлення</p>
+    <div class="sum-plan">
+      <div><h3 id="sumName">Surge</h3><p id="sumDesc">3 нарізчики · 60 кліпів · 3 платформи</p></div>
+      <span class="pack-tag pack-tag-hot" id="sumTag">Популярний</span>
+    </div>
+    <dl class="sum-rows">
+      <div><dt id="sumPerLbl">Пакет, 1 місяць</dt><dd id="sumSub">$389</dd></div>
+      <div class="disc" id="rowDisc" hidden><dt>Знижка за 3 місяці</dt><dd id="sumDisc">−$0</dd></div>
+      <div class="disc" id="rowPromo" hidden><dt>Промокод <b id="promoName"></b></dt><dd id="sumPromo">−$0</dd></div>
+    </dl>
+    <div class="promo">
+      <input id="promo" placeholder="Промокод" aria-label="Промокод" autocomplete="off">
+      <button type="button" class="btn btn-ghost btn-sm" id="promoBtn">Застосувати</button>
+    </div>
+    <p class="promo-hint">Демо: спробуй <code>KRALO10</code></p>
+    <div class="sum-total"><span>До сплати</span><b id="sumTotal">$389</b></div>
+    <p class="sum-uah" id="sumUah">≈ ₴16 144 за курсом 41,50</p>
+    <ul class="sum-notes">
+      <li>Перші кліпи — протягом 24 год після першого стріму</li>
+      <li id="sumNext">Наступне списання: 4 січня 2027</li>
+      <li>Скасування в будь-який момент, без штрафів</li>
+    </ul>
+    <div class="sum-badges" aria-label="Безпека">
+      <span>3-D Secure</span><span>PCI DSS</span><span>SSL</span>
+    </div>
+  </aside>
+</main>
+
+<!-- ВІКНО ОПЛАТИ -->
+<div class="pay-modal" id="payModal" hidden role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+  <div class="pm-card">
+    <div class="pm-view" data-view="process">
+      <div class="spinner" aria-hidden="true"></div>
+      <h2 id="pmTitle">Обробляємо платіж…</h2>
+      <p id="pmProcText">Зв'язуємося з банком. Не закривай сторінку.</p>
+    </div>
+    <div class="pm-view" data-view="otp" hidden>
+      <p class="pm-bank">Банк-емітент · 3-D Secure</p>
+      <h2>Підтвердження платежу</h2>
+      <p>Ми надіслали SMS-код на <b>+380 •• ••• •• 10</b>.<br>Сума: <b class="pm-amt"></b></p>
+      <form id="otpForm" class="otp">
+        <input id="otpIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••" aria-label="Код з SMS">
+        <button class="btn btn-neon btn-block" type="submit">Підтвердити</button>
+      </form>
+      <p class="pm-hint">Демо: введи будь-які 4 цифри</p>
+    </div>
+    <div class="pm-view" data-view="ok" hidden>
+      <div class="pm-ico pm-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+      <h2>Оплату отримано!</h2>
+      <p>Команда нарізчиків уже бачить твій пакет. Менеджер напише в Telegram протягом години.</p>
+      <dl class="receipt" id="receipt"></dl>
+      <div class="pm-act">
+        <a class="btn btn-neon btn-block" href="account.html" id="toAccount">Перейти в кабінет</a>
+        <button class="btn btn-ghost btn-block" type="button" id="dlReceipt">Завантажити чек</button>
+      </div>
+    </div>
+    <div class="pm-view" data-view="fail" hidden>
+      <div class="pm-ico pm-fail" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></div>
+      <h2>Банк відхилив оплату</h2>
+      <p>Недостатньо коштів на картці (демо-відмова). Гроші не списано.</p>
+      <div class="pm-act">
+        <button class="btn btn-neon btn-block" type="button" data-close>Спробувати іншу картку</button>
+        <button class="btn btn-ghost btn-block" type="button" data-method="liqpay">Оплатити через LiqPay</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/checkout.js?v=8" defer></script>
+</body>
+</html>

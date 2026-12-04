@@ -110,22 +110,27 @@
 
   /* ── період оплати ── */
   var periodBtns = $$('.period button');
+  var period = 'month';
+  /* кнопки «Обрати …» ведуть на оформлення з вибраним пакетом і періодом */
+  var setPackLinks = function () {
+    $$('[data-pick]').forEach(function (a) {
+      a.href = 'checkout.html?plan=' + a.getAttribute('data-pick').toLowerCase() + '&period=' + period;
+    });
+  };
   periodBtns.forEach(function (b) {
     b.addEventListener('click', function () {
       periodBtns.forEach(function (x) { x.setAttribute('aria-checked', x === b); });
-      var q = b.getAttribute('data-period') === 'quarter';
+      period = b.getAttribute('data-period');
+      var q = period === 'quarter';
       $$('.pack').forEach(function (p) {
         var base = +p.getAttribute('data-base');
         countTo($('.amt', p), q ? Math.round(base * .85) : base);
       });
+      setPackLinks();
     });
   });
-
-  /* ── вибір пакета → форма ── */
+  setPackLinks();
   var packSel = $('#packSel');
-  $$('[data-pick]').forEach(function (a) {
-    a.addEventListener('click', function () { if (packSel) packSel.value = a.getAttribute('data-pick'); });
-  });
 
   /* ── конструктор ── */
   var bc = $('#bClippers'), bk = $('#bClips');
@@ -156,10 +161,13 @@
       countTo(posts, pubs);
       reach.textContent = fmtK(lo) + '–' + fmtK(hi);
       meter.style.width = Math.min(100, pubs / 650 * 100) + '%';
+      /* «Хочу такий пакет» → оформлення зі зібраною конфігурацією */
+      $('#bPick').href = 'checkout.html?plan=custom&price=' + Math.round(total / 5) * 5 + '&clippers=' + cl +
+        '&clips=' + clipsMonth + '&plats=' + $$('input[name=plat]:checked').map(function (i) { return i.value; }).join(',') +
+        '&adds=' + $$('input[name=add]:checked').length;
     };
     $$('#builderForm input').forEach(function (i) { i.addEventListener('input', calc); i.addEventListener('change', calc); });
     calc();
-    $('#bPick').addEventListener('click', function () { if (packSel) packSel.value = 'Свій (з конструктора)'; });
   }
 
   /* ── заявка ── */

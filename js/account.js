@@ -241,5 +241,21 @@
   tabs[0].addEventListener('click', function () { drawChart(curRange); renderTop(); });
 
   updBadge();
+
+  /* повернення з демо-оплати: показуємо новий пакет */
+  var paid = null;
+  try { paid = JSON.parse(store.get('kv-paid') || 'null'); } catch (e) {}
+  if (paid && paid.plan) {
+    $('.sp-lbl b').textContent = paid.plan;
+    $('.pn-t').textContent = paid.plan;
+    $('.pn-price').innerHTML = '<b>' + paid.total + '</b> · оплачено щойно · замовлення ' + paid.order;
+    var tb = $('.tbl tbody');
+    if (tb) tb.insertAdjacentHTML('afterbegin', '<tr><td>' + new Date().toLocaleDateString('uk-UA') + '</td><td>' + paid.plan +
+      '</td><td>' + paid.total + '</td><td><span class="st st-live">Оплачено</span></td><td><a href="#" class="lnk">PDF</a></td></tr>');
+    store.set('kv-paid', null);
+    setTimeout(function () { toast('Оплату отримано — пакет ' + paid.plan + ' активний'); }, 400);
+    store.set('cv-tab', 'pack');
+  }
+
   if (store.get('cv-auth') === '1' || location.hash === '#demo') enter();
 })();
