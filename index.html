@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CLIPVOLT — нарізки стрімів у TikTok, Reels і Shorts</title>
+<meta name="description" content="Команда нарізчиків робить кліпи з твоїх стрімів і щодня публікує їх у TikTok, Instagram Reels і YouTube Shorts. Обери пакет — і росте аудиторія, поки ти стрімиш.">
+<meta name="theme-color" content="#07040F">
+<link rel="canonical" href="https://clipvolt.example/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CLIPVOLT — твій стрім у кожній стрічці">
+<meta property="og:description" content="Пакети нарізчиків для стрімерів: кліпи 9:16 із субтитрами щодня в TikTok, Reels і Shorts.">
+<meta property="og:image" content="img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "CLIPVOLT",
+  "serviceType": "Нарізка та публікація кліпів зі стрімів",
+  "areaServed": "Worldwide",
+  "description": "Команди нарізчиків роблять вертикальні кліпи зі стрімів і публікують їх у TikTok, Instagram Reels і YouTube Shorts.",
+  "offers": [
+    {"@type": "Offer", "name": "Spark", "price": "149", "priceCurrency": "USD"},
+    {"@type": "Offer", "name": "Surge", "price": "389", "priceCurrency": "USD"},
+    {"@type": "Offer", "name": "Overdrive", "price": "790", "priceCurrency": "USD"}
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти до змісту</a>
+<div class="cursor-glow" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="hdr" id="top">
+  <a class="logo" href="#top" aria-label="CLIPVOLT — на початок">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 2 6 18h8l-2 12 14-18h-9l1-10z" fill="currentColor"/></svg>
+    <span>CLIP<b>VOLT</b></span>
+  </a>
+  <nav class="nav" aria-label="Основна навігація">
+    <a href="#how">Як працює</a>
+    <a href="#packs">Пакети</a>
+    <a href="#builder">Конструктор</a>
+    <a href="#crew">Нарізчики</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="btn btn-sm btn-neon hdr-cta" href="#start">Запустити</a>
+  <button class="burger" aria-label="Меню" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
+</header>
+<nav class="mnav" id="mnav" aria-label="Мобільна навігація" hidden>
+  <a href="#how">Як працює</a>
+  <a href="#packs">Пакети</a>
+  <a href="#builder">Конструктор</a>
+  <a href="#crew">Нарізчики</a>
+  <a href="#faq">FAQ</a>
+  <a class="btn btn-neon" href="#start">Запустити кліпи</a>
+</nav>
+
+<main id="main">
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero" aria-labelledby="hero-t">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="hero-fallback" aria-hidden="true"></div>
+  <div class="hero-in">
+    <p class="kicker"><span class="live-dot"></span> Нарізки для стрімерів · TikTok · Reels · Shorts</p>
+    <h1 id="hero-t" class="h-hero">
+      <span class="line">Твій стрім.</span>
+      <span class="line">У кожній <em class="neon-txt">стрічці.</em></span>
+    </h1>
+    <p class="lead">Ти стрімиш — команда нарізчиків ловить найкращі моменти, монтує вертикальні кліпи з субтитрами й щодня публікує їх туди, де тебе ще не знають.</p>
+    <div class="hero-cta">
+      <a class="btn btn-neon btn-lg magnetic" href="#packs">Обрати пакет <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost btn-lg" href="#how">Як це працює</a>
+    </div>
+    <ul class="hero-meta">
+      <li><b>24 год</b><span>від стріму до першого кліпу</span></li>
+      <li><b>3 платформи</b><span>одним пакетом</span></li>
+      <li><b>0 зусиль</b><span>з твого боку після старту</span></li>
+    </ul>
+  </div>
+  <a class="scroll-cue" href="#how" aria-label="Гортати далі"><span></span></a>
+</section>
+
+<!-- ═══════════ TICKER ═══════════ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>ХАЙЛАЙТИ</span><i>✦</i><span>КЛАТЧІ</span><i>✦</i><span>РЕАКЦІЇ</span><i>✦</i><span>МЕМИ</span><i>✦</i><span>ФЕЙЛИ</span><i>✦</i><span>ДОНАТИ</span><i>✦</i><span>ІРЛ-МОМЕНТИ</span><i>✦</i><span>ХОТТЕЙКИ</span><i>✦</i>
+    <span>ХАЙЛАЙТИ</span><i>✦</i><span>КЛАТЧІ</span><i>✦</i><span>РЕАКЦІЇ</span><i>✦</i><span>МЕМИ</span><i>✦</i><span>ФЕЙЛИ</span><i>✦</i><span>ДОНАТИ</span><i>✦</i><span>ІРЛ-МОМЕНТИ</span><i>✦</i><span>ХОТТЕЙКИ</span><i>✦</i>
+  </div>
+</div>
+
+<!-- ═══════════ PROBLEM ═══════════ -->
+<section class="sec problem" aria-labelledby="pr-t">
+  <div class="wrap">
+    <p class="eyebrow">// проблема</p>
+    <h2 id="pr-t" class="h2 reveal">Найкращі моменти твого стріму <span class="strike">живуть</span> вмирають у записі.</h2>
+    <div class="pr-grid">
+      <article class="pr-card reveal">
+        <span class="pr-num">01</span>
+        <h3>Стрім — це 4 години</h3>
+        <p>Новий глядач не дивиться 4 години. Він гортає стрічку й дає тобі 2 секунди.</p>
+      </article>
+      <article class="pr-card reveal">
+        <span class="pr-num">02</span>
+        <h3>Монтаж з'їдає стріми</h3>
+        <p>Час на нарізку — це час, коли ти не в ефірі, не з чатом і не відпочиваєш.</p>
+      </article>
+      <article class="pr-card reveal">
+        <span class="pr-num">03</span>
+        <h3>Алгоритми люблять регулярність</h3>
+        <p>Один кліп на тиждень губиться. Щоденні публікації на трьох платформах — працюють.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ HOW (sticky scroll story) ═══════════ -->
+<section class="sec how" id="how" aria-labelledby="how-t">
+  <div class="wrap">
+    <p class="eyebrow">// як це працює</p>
+    <h2 id="how-t" class="h2 reveal">Від ефіру до стрічки — <span class="neon-txt">за добу.</span></h2>
+  </div>
+  <div class="wrap how-grid">
+    <div class="how-sticky" aria-hidden="true">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen" data-step="1">
+          <div class="ps ps-1"><div class="ps-live">LIVE</div><div class="ps-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ps-cap">Стрім іде. Ти граєш.</div></div>
+          <div class="ps ps-2"><div class="ps-timeline"><span style="left:12%"></span><span style="left:38%"></span><span style="left:61%"></span><span style="left:84%"></span></div><div class="ps-cap">Нарізчики ставлять мітки на моментах.</div></div>
+          <div class="ps ps-3"><div class="ps-crop"><div class="ps-frame"></div></div><div class="ps-sub">ВІН ЦЕ ЗРОБИВ?!</div><div class="ps-cap">Кадр 9:16, хук, субтитри.</div></div>
+          <div class="ps ps-4"><div class="ps-plats"><span class="pl-tt">TikTok</span><span class="pl-ig">Reels</span><span class="pl-yt">Shorts</span></div><div class="ps-cap">Публікація у найкращий час.</div></div>
+          <div class="ps ps-5"><div class="ps-bars"><i style="--h:30%"></i><i style="--h:45%"></i><i style="--h:40%"></i><i style="--h:62%"></i><i style="--h:70%"></i><i style="--h:88%"></i></div><div class="ps-cap">Звіт: що зайшло — масштабуємо.</div></div>
+        </div>
+      </div>
+    </div>
+    <ol class="how-steps">
+      <li class="how-step" data-step="1">
+        <span class="hs-n">01</span>
+        <h3>Ти просто стрімиш</h3>
+        <p>Twitch, YouTube чи Kick — даєш посилання на канал і доступи до соцмереж. Більше від тебе нічого не треба.</p>
+      </li>
+      <li class="how-step" data-step="2">
+        <span class="hs-n">02</span>
+        <h3>Нарізчики ловлять моменти</h3>
+        <p>Закріплена за тобою команда переглядає запис і відмічає клатчі, реакції, жарти й емоції, які чіпляють з першої секунди.</p>
+      </li>
+      <li class="how-step" data-step="3">
+        <span class="hs-n">03</span>
+        <h3>Монтаж під вертикаль</h3>
+        <p>Кадр 9:16 з вебкою і геймплеєм, динамічні субтитри, хук у перші 2 секунди, звук і обкладинка — під кожну платформу окремо.</p>
+      </li>
+      <li class="how-step" data-step="4">
+        <span class="hs-n">04</span>
+        <h3>Пуш у TikTok, Reels і Shorts</h3>
+        <p>Публікуємо за розкладом, коли твоя аудиторія онлайн. Хештеги, описи й посилання на канал — на кожному кліпі.</p>
+      </li>
+      <li class="how-step" data-step="5">
+        <span class="hs-n">05</span>
+        <h3>Звіт і масштаб</h3>
+        <p>Щотижня бачиш перегляди, підписки й найкращі кліпи. Що спрацювало — робимо більше, що ні — прибираємо.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═══════════ PACKAGES ═══════════ -->
+<section class="sec packs" id="packs" aria-labelledby="packs-t">
+  <div class="wrap">
+    <p class="eyebrow">// пакети</p>
+    <div class="packs-head">
+      <h2 id="packs-t" class="h2 reveal">Обери свою <span class="neon-txt">потужність.</span></h2>
+      <div class="period" role="radiogroup" aria-label="Період оплати">
+        <button role="radio" aria-checked="true" data-period="month">Місяць</button>
+        <button role="radio" aria-checked="false" data-period="quarter">3 місяці <em>−15%</em></button>
+      </div>
+    </div>
+
+    <div class="pack-grid">
+      <article class="pack tilt reveal" data-base="149">
+        <header>
+          <span class="pack-tag">Для старту</span>
+          <h3>Spark</h3>
+          <p class="pack-for">Стрімиш 2–3 рази на тиждень і хочеш, щоб тебе почали помічати.</p>
+        </header>
+        <p class="price"><span class="cur">$</span><span class="amt">149</span><span class="per">/міс</span></p>
+        <ul class="feat">
+          <li><b>1</b> нарізчик</li>
+          <li><b>20</b> кліпів на місяць</li>
+          <li><b>1</b> платформа на вибір</li>
+          <li>Субтитри і хук</li>
+          <li>Звіт раз на місяць</li>
+        </ul>
+        <a class="btn btn-ghost btn-block" href="#start" data-pick="Spark">Обрати Spark</a>
+      </article>
+
+      <article class="pack pack-hot tilt reveal" data-base="389">
+        <div class="pack-glow" aria-hidden="true"></div>
+        <header>
+          <span class="pack-tag pack-tag-hot">Найпопулярніший</span>
+          <h3>Surge</h3>
+          <p class="pack-for">Регулярні стріми й мета — стабільний приплив нових глядачів.</p>
+        </header>
+        <p class="price"><span class="cur">$</span><span class="amt">389</span><span class="per">/міс</span></p>
+        <ul class="feat">
+          <li><b>3</b> нарізчики</li>
+          <li><b>60</b> кліпів на місяць</li>
+          <li><b>3</b> платформи: TikTok, Reels, Shorts</li>
+          <li>Анімовані субтитри, обкладинки</li>
+          <li>Публікація за розкладом</li>
+          <li>Звіт щотижня</li>
+        </ul>
+        <a class="btn btn-neon btn-block magnetic" href="#start" data-pick="Surge">Обрати Surge</a>
+      </article>
+
+      <article class="pack tilt reveal" data-base="790">
+        <header>
+          <span class="pack-tag">Максимум</span>
+          <h3>Overdrive</h3>
+          <p class="pack-for">Стрімиш щодня й хочеш, щоб кліпи працювали як окреме медіа.</p>
+        </header>
+        <p class="price"><span class="cur">$</span><span class="amt">790</span><span class="per">/міс</span></p>
+        <ul class="feat">
+          <li><b>6</b> нарізчиків + менеджер</li>
+          <li><b>150</b> кліпів на місяць</li>
+          <li><b>3</b> платформи + додаткові акаунти</li>
+          <li>A/B-тести хуків і обкладинок</li>
+          <li>Нарізки довгих відео для YouTube</li>
+          <li>Окремий чат і звіт щотижня</li>
+        </ul>
+        <a class="btn btn-ghost btn-block" href="#start" data-pick="Overdrive">Обрати Overdrive</a>
+      </article>
+    </div>
+    <p class="note">Ціни — приклад, змінюються у файлі <code>index.html</code>. Без прихованих платежів, скасування в будь-який момент.</p>
+  </div>
+</section>
+
+<!-- ═══════════ BUILDER ═══════════ -->
+<section class="sec builder" id="builder" aria-labelledby="b-t">
+  <div class="wrap">
+    <p class="eyebrow">// конструктор</p>
+    <h2 id="b-t" class="h2 reveal">Збери свій пакет <span class="neon-txt">під себе.</span></h2>
+    <form class="b-grid" id="builderForm" onsubmit="return false">
+      <div class="b-ctrl">
+        <div class="field">
+          <label for="bClippers">Нарізчиків у команді <output id="oClippers">2</output></label>
+          <input type="range" id="bClippers" min="1" max="8" value="2">
+        </div>
+        <div class="field">
+          <label for="bClips">Кліпів на тиждень <output id="oClips">10</output></label>
+          <input type="range" id="bClips" min="3" max="50" value="10" step="1">
+        </div>
+        <fieldset class="field">
+          <legend>Платформи</legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="plat" value="tt" checked><span>TikTok</span></label>
+            <label class="chip"><input type="checkbox" name="plat" value="ig" checked><span>Reels</span></label>
+            <label class="chip"><input type="checkbox" name="plat" value="yt"><span>Shorts</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Додатково</legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="add" value="35"><span>Обкладинки</span></label>
+            <label class="chip"><input type="checkbox" name="add" value="60"><span>Субтитри EN</span></label>
+            <label class="chip"><input type="checkbox" name="add" value="90"><span>Менеджер акаунтів</span></label>
+            <label class="chip"><input type="checkbox" name="add" value="120"><span>Довгі відео YouTube</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <aside class="b-out" aria-live="polite">
+        <p class="b-lbl">Твій пакет</p>
+        <p class="b-price"><span>$</span><b id="bPrice">0</b><small>/міс</small></p>
+        <dl class="b-stats">
+          <div><dt>Публікацій на місяць</dt><dd id="bPosts">0</dd></div>
+          <div><dt>Орієнтовне охоплення</dt><dd id="bReach">0</dd></div>
+        </dl>
+        <div class="b-meter" aria-hidden="true"><i id="bMeter"></i></div>
+        <p class="b-hint">Охоплення — грубий орієнтир, а не обіцянка. Реальний результат залежить від ніші, контенту й регулярності.</p>
+        <a class="btn btn-neon btn-block magnetic" href="#start" id="bPick">Хочу такий пакет</a>
+      </aside>
+    </form>
+  </div>
+</section>
+
+<!-- ═══════════ CREW ═══════════ -->
+<section class="sec crew" id="crew" aria-labelledby="c-t">
+  <div class="wrap">
+    <p class="eyebrow">// нарізчики</p>
+    <h2 id="c-t" class="h2 reveal">Команда, яка дивиться твої стріми <span class="neon-txt">уважніше за чат.</span></h2>
+    <div class="crew-grid">
+      <article class="crew-card reveal" style="--c:#C084FC">
+        <div class="crew-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div>
+        <h3>Мисливець за хайлайтами</h3>
+        <p>Переглядає ефір і знаходить 30 секунд, заради яких варто зупинити гортання.</p>
+        <ul class="tags"><li>клатчі</li><li>реакції</li><li>емоції</li></ul>
+      </article>
+      <article class="crew-card reveal" style="--c:#FF2BD6">
+        <div class="crew-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg></div>
+        <h3>Вертикальний монтажер</h3>
+        <p>Перебудовує кадр під 9:16, ріже паузи, додає звук, зум і темп, який тримає до кінця.</p>
+        <ul class="tags"><li>9:16</li><li>темп</li><li>звук</li></ul>
+      </article>
+      <article class="crew-card reveal" style="--c:#22E1FF">
+        <div class="crew-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg></div>
+        <h3>Майстер хуків і субтитрів</h3>
+        <p>Пише перший рядок, через який досматривають, і субтитри, які читаються без звуку.</p>
+        <ul class="tags"><li>хуки</li><li>субтитри</li><li>тексти</li></ul>
+      </article>
+      <article class="crew-card reveal" style="--c:#C6FF3D">
+        <div class="crew-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <h3>Аналітик і постинг</h3>
+        <p>Публікує у пікові години, стежить за цифрами й каже, яких моментів треба більше.</p>
+        <ul class="tags"><li>розклад</li><li>звіти</li><li>тести</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ PROMISES ═══════════ -->
+<section class="sec promise" aria-labelledby="p-t">
+  <div class="wrap promise-in reveal">
+    <h2 id="p-t" class="h2">Чесні правила.</h2>
+    <ul class="promise-list">
+      <li><b>Ти погоджуєш стиль.</b> Перші кліпи — на затвердження, далі працюємо за твоїми правилами.</li>
+      <li><b>Акаунти — твої.</b> Кліпи йдуть на твої сторінки, а всі доступи можна забрати будь-коли.</li>
+      <li><b>Без накруток.</b> Тільки живий контент і органічне охоплення.</li>
+      <li><b>Скасування в один клік.</b> Без контрактів на рік і штрафів.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════ FAQ ═══════════ -->
+<section class="sec faq" id="faq" aria-labelledby="f-t">
+  <div class="wrap faq-in">
+    <div>
+      <p class="eyebrow">// faq</p>
+      <h2 id="f-t" class="h2 reveal">Питання, які ставлять <span class="neon-txt">усі.</span></h2>
+    </div>
+    <div class="faq-list">
+      <details>
+        <summary>З якими платформами стрімів ви працюєте?</summary>
+        <p>Twitch, YouTube, Kick і будь-які інші, де є запис ефіру. Нам потрібне лише посилання на канал або VOD.</p>
+      </details>
+      <details>
+        <summary>Як швидко з'являться перші кліпи?</summary>
+        <p>Перші кліпи — протягом 24 годин після першого стріму, який ми отримали. Далі — за погодженим розкладом.</p>
+      </details>
+      <details>
+        <summary>Чи можна погоджувати кліпи перед публікацією?</summary>
+        <p>Так. Можна погоджувати кожен кліп або лише перші, а далі довірити команді — як зручніше.</p>
+      </details>
+      <details>
+        <summary>Хто володіє кліпами й акаунтами?</summary>
+        <p>Ти. Кліпи публікуються на твоїх сторінках, файли можна завантажити, доступи — відкликати будь-коли.</p>
+      </details>
+      <details>
+        <summary>Чи гарантуєте ви перегляди?</summary>
+        <p>Ми гарантуємо кількість і якість кліпів та регулярність публікацій. Перегляди залежать від контенту й алгоритмів, тому чесно не обіцяємо конкретних цифр — але щотижня показуємо, що працює, і підсилюємо це.</p>
+      </details>
+      <details>
+        <summary>Можна змінити пакет посеред місяця?</summary>
+        <p>Так, підвищити пакет можна будь-коли — різниця рахується пропорційно днням.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ START / FORM ═══════════ -->
+<section class="sec start" id="start" aria-labelledby="s-t">
+  <div class="wrap start-in">
+    <div class="start-copy">
+      <p class="eyebrow">// запуск</p>
+      <h2 id="s-t" class="h-big reveal">Наступний стрім<br><span class="neon-txt">вже стане кліпами.</span></h2>
+      <p class="lead">Залиш заявку — менеджер напише протягом години, погодить стиль і запустить команду.</p>
+    </div>
+    <form class="lead-form" id="leadForm" novalidate>
+      <div class="lf-row">
+        <label class="lf"><span>Нік стрімера</span><input name="nick" required autocomplete="nickname" placeholder="наприклад, voltage_tv"></label>
+        <label class="lf"><span>Де стрімиш</span>
+          <select name="platform">
+            <option>Twitch</option><option>YouTube</option><option>Kick</option><option>Інше</option>
+          </select>
+        </label>
+      </div>
+      <label class="lf"><span>Посилання на канал</span><input name="url" type="url" required placeholder="https://twitch.tv/..."></label>
+      <div class="lf-row">
+        <label class="lf"><span>Пакет</span>
+          <select name="pack" id="packSel">
+            <option>Spark</option><option selected>Surge</option><option>Overdrive</option><option>Свій (з конструктора)</option><option>Ще не знаю</option>
+          </select>
+        </label>
+        <label class="lf"><span>Telegram або e-mail</span><input name="contact" required placeholder="@username"></label>
+      </div>
+      <button class="btn btn-neon btn-lg btn-block magnetic" type="submit">Запустити кліпи <span aria-hidden="true">⚡</span></button>
+      <p class="lf-ok" role="status" hidden>Готово! Ми напишемо тобі протягом години.</p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 2 6 18h8l-2 12 14-18h-9l1-10z" fill="currentColor"/></svg><span>CLIP<b>VOLT</b></span></a>
+    <p>Нарізки стрімів для TikTok, Reels і Shorts.</p>
+    <nav aria-label="Футер">
+      <a href="#packs">Пакети</a><a href="#builder">Конструктор</a><a href="#faq">FAQ</a><a href="#start">Контакт</a>
+    </nav>
+    <p class="ftr-c">© <span id="yr">2026</span> CLIPVOLT. TikTok, Instagram і YouTube — торгові марки їхніх власників.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" defer></script>
+<script src="js/hero3d.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
