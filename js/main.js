@@ -45,10 +45,11 @@
 
   /* ── кроки «як працює» → екран телефона ── */
   var screen = $('.phone-screen'), steps = $$('.how-step');
+  var mobile = window.matchMedia('(max-width: 860px)');
   if (screen && steps.length && 'IntersectionObserver' in window) {
     var so = new IntersectionObserver(function (en) {
       en.forEach(function (e) {
-        if (!e.isIntersecting) return;
+        if (!e.isIntersecting || mobile.matches) return; /* на телефоні кроки гортаються вбік */
         steps.forEach(function (s) { s.classList.toggle('on', s === e.target); });
         screen.setAttribute('data-step', e.target.getAttribute('data-step'));
       });
@@ -56,6 +57,42 @@
     steps.forEach(function (s) { so.observe(s); });
     steps[0].classList.add('on');
   }
+
+  /* ── каруселі вбік на телефоні: крапки + активна картка ── */
+  $$('.swipe').forEach(function (box) {
+    var kids = Array.prototype.slice.call(box.children);
+    if (kids.length < 2) return;
+    var dots = d.createElement('div');
+    dots.className = 'swipe-dots';
+    dots.innerHTML = kids.map(function (k, i) { return '<button type="button" aria-label="Картка ' + (i + 1) + ' з ' + kids.length + '"></button>'; }).join('');
+    box.insertAdjacentElement('afterend', dots);
+    var btns = $$('button', dots), cur = -1;
+    var padL = function () { return parseFloat(getComputedStyle(box).paddingLeft) || 0; };
+    var go = function (i, smooth) {
+      box.scrollTo({ left: kids[i].offsetLeft - kids[0].offsetLeft, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+    };
+    var mark = function () {
+      if (!mobile.matches) return;
+      var bl = box.getBoundingClientRect().left + padL(), best = 0, bd = Infinity;
+      kids.forEach(function (k, i) { var dd = Math.abs(k.getBoundingClientRect().left - bl); if (dd < bd) { bd = dd; best = i; } });
+      if (best === cur) return;
+      cur = best;
+      btns.forEach(function (b, i) { b.classList.toggle('on', i === best); b.setAttribute('aria-current', i === best); });
+      if (box.classList.contains('how-steps')) {
+        steps.forEach(function (s, i) { s.classList.toggle('on', i === best); });
+        if (screen) screen.setAttribute('data-step', kids[best].getAttribute('data-step'));
+      }
+    };
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { go(i, true); }); });
+    var t; box.addEventListener('scroll', function () { cancelAnimationFrame(t); t = requestAnimationFrame(mark); }, { passive: true });
+    var init = function () {
+      if (!mobile.matches) return;
+      var s = +box.getAttribute('data-start') || 0;
+      go(s, false); cur = -1; mark();
+    };
+    init();
+    if (mobile.addEventListener) mobile.addEventListener('change', init);
+  });
 
   /* ── світло за курсором ── */
   var glow = $('.cursor-glow');
