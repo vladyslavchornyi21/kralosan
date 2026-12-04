@@ -379,8 +379,6 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @media (max-width:600px){
   .hero{padding-bottom:100px}
   .hero-meta{gap:16px 24px}
-  .hero-cta .btn{flex:1 1 100%}
-  .hp-lbl{flex-basis:100%}
   .ftr nav{margin-left:0}
 }
 
@@ -430,4 +428,34 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .b-stats{grid-template-columns:1fr}
   .b-stats div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
   .b-stats dd{margin:0}
+}
+
+/* ═════ ТЕЛЕФОН: перший екран — сцена окремим блоком ═════ */
+.hero-stage{display:none}
+@media (max-width:900px){
+  .hero{min-height:0;align-items:flex-start;padding:calc(var(--hdr) + 44px) 0 56px}
+  .hero::before{display:none}
+  .hero-fallback{background:radial-gradient(70% 40% at 50% 52%,rgba(124,58,237,.38),transparent 70%),var(--void)}
+  .hero .kicker{margin-bottom:20px}
+  .hero .lead{margin:20px 0 0}
+  .hero-stage{display:block;position:relative;height:clamp(250px,74vw,400px);margin:6px calc(-1*var(--gut)) 0;
+    -webkit-mask-image:radial-gradient(ellipse 72% 68% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 68% at 50% 50%,#000 62%,transparent 100%)}
+  .hero-stage #scene{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+  .hero-cta{gap:10px}
+  .hero-cta .btn{flex:1 1 0;min-width:0;min-height:54px;padding:0 14px;font-size:15px}
+  .hero-plats{justify-content:center;margin-top:10px;gap:8px}
+  .hp-lbl{flex-basis:auto!important;font-size:12px;margin-right:2px}
+  .hp{padding:7px 12px 7px 9px;font-size:13px}
+  .hero-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:28px}
+  .hero-meta li{padding:12px 10px;border-left:0;border-radius:14px;border:1px solid var(--line);background:rgba(13,8,32,.6);text-align:center;align-items:center}
+  .hero-meta b{font-size:17px}
+  .hero-meta span{font-size:11px;line-height:1.3}
+  .scroll-cue{display:none}
+}
+@media (max-width:360px){
+  .hero-cta .btn{font-size:14px;padding:0 10px}
+  .hero-meta b{font-size:14px}
+  .hero-meta li{padding:10px 6px}
+  .hero-meta span{font-size:10px}
+  .hp-lbl{flex-basis:100%!important;text-align:center}
 }

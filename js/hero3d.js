@@ -258,18 +258,34 @@
 
   /* ── розміри / компоновка ── */
   var W = 0, H = 0, layoutX = 0;
+  /* на телефоні сцена переїжджає в окремий блок .hero-stage між текстом і кнопками */
+  var stage = document.querySelector('.hero-stage'), heroSec = canvas.parentNode, stageMode = false;
+  var mqStage = window.matchMedia('(max-width: 900px)');
+  function place() {
+    var target = mqStage.matches && stage ? stage : heroSec;
+    if (canvas.parentNode !== target) target.insertBefore(canvas, target.firstChild);
+    stageMode = canvas.parentNode === stage;
+  }
   function resize() {
+    place();
     W = canvas.clientWidth; H = canvas.clientHeight;
     if (!W || !H) return;
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
-    var mobile = W < 900;
-    camera.fov = mobile ? 52 : 38;
+    if (stageMode) {
+      camera.fov = 40;
+      layoutX = 0;
+      root.position.set(0, 0, 4.2);
+      root.scale.setScalar(.9);
+    } else {
+      var mobile = W < 900;
+      camera.fov = mobile ? 52 : 38;
+      var wide = W / H;
+      layoutX = mobile ? 0 : Math.min(5.4, 2.75 * wide);
+      root.position.set(layoutX, mobile ? -3.2 : -.2, mobile ? -5 : 0);
+      root.scale.setScalar(mobile ? .9 : .78);
+    }
     camera.updateProjectionMatrix();
-    var wide = W / H;
-    layoutX = mobile ? 0 : Math.min(5.4, 2.75 * wide);
-    root.position.set(layoutX, mobile ? -3.2 : -.2, mobile ? -5 : 0);
-    root.scale.setScalar(mobile ? .9 : .78);
   }
   window.addEventListener('resize', resize);
   resize();
@@ -282,7 +298,7 @@
     my = (e.clientY / window.innerHeight) * 2 - 1;
   }, { passive: true });
   window.addEventListener('scroll', function () {
-    scrollK = Math.min(1, window.scrollY / Math.max(1, H));
+    scrollK = stageMode ? 0 : Math.min(1, window.scrollY / Math.max(1, H));
   }, { passive: true });
 
   /* ── рендер лише коли видно ── */
