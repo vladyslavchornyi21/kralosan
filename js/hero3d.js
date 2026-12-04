@@ -24,13 +24,17 @@
   scene.add(root);
 
   /* ── текстури, що малюються в canvas ── */
-  function tex(w, h, draw) {
+  var MAX_ANISO = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4;
+  /* s — у скільки разів малювати детальніше (для чіткості на телефонах) */
+  function tex(w, h, draw, s) {
+    s = s || 1;
     var c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    draw(c.getContext('2d'), w, h);
+    c.width = w * s; c.height = h * s;
+    var g = c.getContext('2d'); g.scale(s, s);
+    draw(g, w, h);
     var t = new THREE.CanvasTexture(c);
     if ('encoding' in t) t.encoding = THREE.sRGBEncoding;
-    t.anisotropy = 4;
+    t.anisotropy = MAX_ANISO;
     return t;
   }
   function rr(g, x, y, w, h, r) {
@@ -103,16 +107,16 @@
       var F = function (wt, px) { return wt + ' ' + px + 'px Manrope, Arial, sans-serif'; };
       g.fillStyle = P.chrome; g.fillRect(0, 0, w, h);
       /* верхня панель */
-      g.fillStyle = P.panel; g.fillRect(0, 0, w, 46);
-      g.font = F(900, 20); var nw = g.measureText(P.name).width;
-      rr(g, 14, 9, nw + 26, 28, 7); g.fillStyle = P.accent; g.fill();
-      g.fillStyle = P.ink; g.fillText(P.name, 27, 30);
-      rr(g, 340, 10, 300, 26, 13); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill();
-      g.fillStyle = 'rgba(255,255,255,.35)'; g.font = F(600, 14); g.fillText('Пошук', 356, 28);
-      g.fillStyle = P.accent; g.beginPath(); g.arc(w - 30, 23, 13, 0, 7); g.fill();
+      g.fillStyle = P.panel; g.fillRect(0, 0, w, 64);
+      g.font = F(800, 34); var nw = g.measureText(P.name).width;
+      rr(g, 14, 9, nw + 36, 46, 10); g.fillStyle = P.accent; g.fill();
+      g.fillStyle = P.ink; g.fillText(P.name, 32, 45);
+      rr(g, 420, 16, 300, 32, 16); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill();
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.font = F(600, 16); g.fillText('Пошук', 438, 38);
+      g.fillStyle = P.accent; g.beginPath(); g.arc(w - 34, 32, 17, 0, 7); g.fill();
 
       /* відео */
-      var vx = 0, vy = 46, vw = 744, vh = 418;
+      var vx = 0, vy = 64, vw = 744, vh = 400;
       g.save(); g.beginPath(); g.rect(vx, vy, vw, vh); g.clip();
       var gr = g.createLinearGradient(0, vy, 0, vy + vh);
       gr.addColorStop(0, P.game[0]); gr.addColorStop(1, P.game[1]);
@@ -164,12 +168,12 @@
 
       /* чат */
       var chx = vw, chw = w - vw;
-      g.fillStyle = P.panel; g.fillRect(chx, 46, chw, h - 46);
-      g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(chx, 46, 2, h - 46); g.fillRect(chx, 86, chw, 2);
-      g.fillStyle = '#fff'; g.font = F(800, 15); g.fillText('ЧАТ СТРІМУ', chx + 18, 72);
+      g.fillStyle = P.panel; g.fillRect(chx, 64, chw, h - 64);
+      g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(chx, 64, 2, h - 64); g.fillRect(chx, 104, chw, 2);
+      g.fillStyle = '#fff'; g.font = F(800, 16); g.fillText('ЧАТ СТРІМУ', chx + 18, 90);
       g.font = F(700, 15);
       for (var c = 0; c < chatLines.length; c++) {
-        var L = chatLines[(c + (kind === 'kick' ? 4 : 0)) % chatLines.length], ly2 = 116 + c * 42;
+        var L = chatLines[(c + (kind === 'kick' ? 4 : 0)) % chatLines.length], ly2 = 136 + c * 40;
         g.fillStyle = L[1]; g.fillText(L[0] + ':', chx + 16, ly2);
         var nx = chx + 22 + g.measureText(L[0] + ':').width;
         g.fillStyle = 'rgba(255,255,255,.88)'; g.font = F(600, 15); g.fillText(L[2], nx, ly2);
@@ -180,7 +184,19 @@
       rr(g, w - 72, h - 52, 60, 38, 8); g.fillStyle = P.accent; g.fill();
       g.fillStyle = P.ink; g.font = F(800, 14); g.fillText('Чат', w - 56, h - 28);
       g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4);
-    });
+    }, 2);
+  }
+  /* великий ярлик платформи над екраном — щоб назву було видно навіть на телефоні */
+  function badgeTexture(kind) {
+    var P = PLATFORMS[kind];
+    return tex(520, 150, function (g, w, h) {
+      rr(g, 6, 6, w - 12, h - 12, 34); g.fillStyle = P.accent; g.fill();
+      g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke();
+      g.fillStyle = P.ink;
+      g.beginPath(); g.arc(70, h / 2, 20, 0, 7); g.fill();
+      g.font = '800 80px Manrope, Arial, sans-serif'; g.textBaseline = 'middle';
+      g.fillText(P.name, 112, h / 2 + 4);
+    }, 2);
   }
   var streamTexs = { twitch: streamTexture('twitch'), kick: streamTexture('kick') };
   var streamTex = streamTexs.twitch;
@@ -204,6 +220,11 @@
   var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#A855F7'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .85 }));
   halo.scale.set(sw * 2.2, sw * 1.6, 1); halo.position.z = -.4;
   stream.add(halo);
+  var badgeTexs = { twitch: badgeTexture('twitch'), kick: badgeTexture('kick') };
+  var bW = 2.3, bH = bW * 150 / 520;
+  var badge = new THREE.Mesh(new THREE.PlaneGeometry(bW, bH), new THREE.MeshBasicMaterial({ map: badgeTexs.twitch, transparent: true }));
+  badge.position.set(-sw / 2 + bW / 2, sh / 2 + bH / 2 + .14, .06);
+  stream.add(badge);
   stream.rotation.y = -.32; stream.rotation.x = .06;
   root.add(stream);
 
@@ -270,6 +291,8 @@
     place();
     W = canvas.clientWidth; H = canvas.clientHeight;
     if (!W || !H) return;
+    /* у блоці на телефоні рендеримо з повною щільністю екрана — так текст на плеєрі чіткіший */
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, stageMode ? 3 : 1.75));
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     if (stageMode) {
@@ -286,6 +309,7 @@
       root.scale.setScalar(mobile ? .9 : .78);
     }
     camera.updateProjectionMatrix();
+    badge.visible = stageMode; /* великий ярлик потрібен лише на телефоні */
   }
   window.addEventListener('resize', resize);
   resize();
@@ -338,6 +362,7 @@
     curPlat = kind;
     screen.material.map = streamTexs[kind];
     frame.material.color.setHex(PLATFORMS[kind].hex);
+    badge.material.map = badgeTexs[kind];
     document.dispatchEvent(new CustomEvent('kralosan:platform', { detail: kind }));
   }
 
@@ -360,6 +385,7 @@
     var introS = easeOut(t / 1.4);
     stream.scale.setScalar(.6 + .4 * introS);
     screen.material.opacity = introS;
+    badge.material.opacity = introS;
     frame.material.opacity = .9 * introS * (.85 + .15 * Math.sin(t * 3));
     stream.position.y = Math.sin(t * .7) * .08;
     /* кожні 6 с екран перемикається Twitch ↔ Kick */
@@ -380,7 +406,11 @@
     document.fonts.ready.then(function () {
       if (done) return; done = true;
       clips.forEach(function (m, i) { m.material.map.dispose(); m.material.map = clipTexture(i); });
-      ['twitch', 'kick'].forEach(function (k) { streamTexs[k].dispose(); streamTexs[k] = streamTexture(k); });
+      ['twitch', 'kick'].forEach(function (k) {
+        streamTexs[k].dispose(); streamTexs[k] = streamTexture(k);
+        badgeTexs[k].dispose(); badgeTexs[k] = badgeTexture(k);
+      });
+      badge.material.map = badgeTexs[curPlat];
       screen.material.map = streamTexs[curPlat];
       go();
     });
