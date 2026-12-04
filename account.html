@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Особистий кабінет — CLIPVOLT</title>
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#07040F">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/account.css?v=2">
+</head>
+<body class="acc">
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ═══════════ ВХІД ═══════════ -->
+<section class="login" id="login" aria-labelledby="l-t">
+  <div class="login-bg" aria-hidden="true"></div>
+  <div class="login-card">
+    <a class="logo" href="index.html" aria-label="На головну"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 2 6 18h8l-2 12 14-18h-9l1-10z" fill="currentColor"/></svg><span>CLIP<b>VOLT</b></span></a>
+    <h1 id="l-t">Вхід у кабінет</h1>
+    <p class="login-sub">Кліпи, статистика і команда нарізчиків — в одному місці.</p>
+    <form id="loginForm" class="login-form">
+      <label class="lf"><span>E-mail</span><input type="email" name="email" autocomplete="username" placeholder="you@mail.com"></label>
+      <label class="lf"><span>Пароль</span><input type="password" name="pass" autocomplete="current-password" placeholder="••••••••"></label>
+      <button class="btn btn-neon btn-lg btn-block" type="submit">Увійти</button>
+    </form>
+    <div class="login-or"><span>або</span></div>
+    <button class="btn btn-ghost btn-block login-tw" type="button" data-demo>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3 3 7v12h4v3h3l3-3h4l5-5V3H4zm16 10-3 3h-4l-3 3v-3H6V5h14v8z"/><path d="M15 8h2v5h-2zM10 8h2v5h-2z"/></svg>
+      Увійти через Twitch
+    </button>
+    <button class="btn btn-block login-demo" type="button" data-demo>Переглянути демо-кабінет →</button>
+    <p class="login-note">Це макет: будь-яка кнопка відкриває кабінет із демо-даними.</p>
+  </div>
+</section>
+
+<!-- ═══════════ КАБІНЕТ ═══════════ -->
+<div class="app" id="app" hidden>
+  <aside class="side" aria-label="Розділи кабінету">
+    <a class="logo" href="index.html" aria-label="На головну"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 2 6 18h8l-2 12 14-18h-9l1-10z" fill="currentColor"/></svg><span>CLIP<b>VOLT</b></span></a>
+    <nav class="side-nav" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Огляд</span></button>
+      <button role="tab" aria-selected="false" data-tab="clips"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg><span>Кліпи</span><em class="side-badge" id="pendingBadge">3</em></button>
+      <button role="tab" aria-selected="false" data-tab="pack"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Пакет</span></button>
+      <button role="tab" aria-selected="false" data-tab="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.7 0 4.5 1.8 4.5 4.5"/></svg><span>Команда</span></button>
+      <button role="tab" aria-selected="false" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Налаштування</span></button>
+    </nav>
+    <div class="side-pack">
+      <p class="sp-lbl">Пакет <b>Surge</b></p>
+      <div class="sp-bar"><i style="width:80%"></i></div>
+      <p class="sp-txt">48 із 60 кліпів · до 28 грудня</p>
+      <button class="btn btn-sm btn-neon btn-block" data-go="pack">Підвищити</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="top-hi">
+        <p class="top-lbl">Особистий кабінет <span class="demo-pill">демо-дані</span></p>
+        <h1 class="top-t">Привіт, <span class="neon-txt">voltage_tv</span></h1>
+      </div>
+      <div class="top-r">
+        <div class="next-stream"><span class="live-dot"></span><span>Наступний стрім<b>сьогодні о 19:00</b></span></div>
+        <button class="icon-btn" aria-label="Сповіщення"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="dot"></i></button>
+        <div class="me" tabindex="0" aria-label="Профіль">
+          <span class="ava">VT</span>
+          <button class="logout" id="logout" type="button">Вийти</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── ОГЛЯД ── -->
+    <section class="panel" id="tab-overview" role="tabpanel" aria-label="Огляд">
+      <div class="kpis">
+        <article class="kpi" style="--c:var(--lilac)"><p>Перегляди за 30 днів</p><b data-count="1840000" data-fmt="m">0</b><span class="up">↑ 32%</span></article>
+        <article class="kpi" style="--c:var(--magenta)"><p>Нові підписники</p><b data-count="4120">0</b><span class="up">↑ 18%</span></article>
+        <article class="kpi" style="--c:var(--cyan)"><p>Кліпів опубліковано</p><b data-count="48">0</b><span class="mut">із 60 у пакеті</span></article>
+        <article class="kpi" style="--c:var(--volt)"><p>Середнє утримання</p><b data-count="71" data-fmt="%">0</b><span class="up">↑ 6 п.п.</span></article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card chart-card">
+          <header class="card-h">
+            <h2>Перегляди по платформах</h2>
+            <div class="seg" role="radiogroup" aria-label="Період">
+              <button role="radio" aria-checked="false" data-range="7">7 днів</button>
+              <button role="radio" aria-checked="true" data-range="30">30 днів</button>
+            </div>
+          </header>
+          <ul class="legend">
+            <li style="--c:var(--cyan)">TikTok</li><li style="--c:var(--magenta)">Reels</li><li style="--c:#FF3B5C">Shorts</li>
+          </ul>
+          <div class="chart" id="chart" role="img" aria-label="Графік переглядів по днях для TikTok, Reels і Shorts"></div>
+        </article>
+
+        <article class="card">
+          <header class="card-h"><h2>Топ кліпів місяця</h2></header>
+          <ol class="top-clips" id="topClips"></ol>
+        </article>
+      </div>
+
+      <div class="grid-3">
+        <article class="card ring-card">
+          <header class="card-h"><h2>Використання пакета</h2></header>
+          <div class="ring" style="--p:80"><div><b>48</b><span>із 60 кліпів</span></div></div>
+          <p class="mut-t">Залишилось 12 кліпів до 28 грудня</p>
+        </article>
+        <article class="card">
+          <header class="card-h"><h2>Платформи</h2></header>
+          <ul class="plat-split">
+            <li style="--c:var(--cyan);--w:54%"><span>TikTok</span><b>994 тис</b><i></i></li>
+            <li style="--c:var(--magenta);--w:29%"><span>Reels</span><b>533 тис</b><i></i></li>
+            <li style="--c:#FF3B5C;--w:17%"><span>Shorts</span><b>313 тис</b><i></i></li>
+          </ul>
+        </article>
+        <article class="card">
+          <header class="card-h"><h2>Що відбувається</h2></header>
+          <ul class="feed">
+            <li><i style="--c:var(--volt)"></i><p><b>Kira</b> опублікувала «1 HP клатч» у TikTok</p><time>12 хв тому</time></li>
+            <li><i style="--c:var(--magenta)"></i><p>3 кліпи чекають на твоє погодження</p><time>1 год тому</time></li>
+            <li><i style="--c:var(--cyan)"></i><p><b>Max</b> нарізав 6 моментів зі вчорашнього стріму</p><time>3 год тому</time></li>
+            <li><i style="--c:var(--lilac)"></i><p>Тижневий звіт готовий</p><time>вчора</time></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── КЛІПИ ── -->
+    <section class="panel" id="tab-clips" role="tabpanel" aria-label="Кліпи" hidden>
+      <header class="panel-h">
+        <h2 class="h3">Кліпи</h2>
+        <div class="filters" role="radiogroup" aria-label="Фільтр кліпів">
+          <button role="radio" aria-checked="true" data-f="all">Усі</button>
+          <button role="radio" aria-checked="false" data-f="review">На погодженні</button>
+          <button role="radio" aria-checked="false" data-f="edit">На монтажі</button>
+          <button role="radio" aria-checked="false" data-f="sched">Заплановано</button>
+          <button role="radio" aria-checked="false" data-f="live">Опубліковано</button>
+        </div>
+      </header>
+      <div class="clip-grid" id="clipGrid"></div>
+    </section>
+
+    <!-- ── ПАКЕТ ── -->
+    <section class="panel" id="tab-pack" role="tabpanel" aria-label="Пакет" hidden>
+      <div class="grid-2">
+        <article class="card pack-now">
+          <span class="pack-tag pack-tag-hot">Поточний пакет</span>
+          <h2 class="pn-t">Surge</h2>
+          <p class="pn-price"><b>$389</b> / міс · наступна оплата 28 грудня</p>
+          <ul class="usage">
+            <li><span>Кліпи</span><b>48 / 60</b><div class="bar"><i style="width:80%"></i></div></li>
+            <li><span>Платформи</span><b>3 / 3</b><div class="bar"><i style="width:100%"></i></div></li>
+            <li><span>Нарізчики</span><b>3 / 3</b><div class="bar"><i style="width:100%"></i></div></li>
+          </ul>
+          <div class="pn-act">
+            <a class="btn btn-ghost" href="index.html#packs">Змінити пакет</a>
+            <button class="btn btn-ghost" type="button">Призупинити</button>
+          </div>
+        </article>
+        <article class="card upsell">
+          <div class="pack-glow" aria-hidden="true"></div>
+          <span class="pack-tag">Рекомендуємо</span>
+          <h2 class="pn-t">Overdrive</h2>
+          <p class="mut-t">Ти стрімиш 6 разів на тиждень — з 150 кліпами на місяць кожен стрім працюватиме на повну.</p>
+          <ul class="feat">
+            <li><b>6</b> нарізчиків + менеджер</li>
+            <li><b>150</b> кліпів на місяць</li>
+            <li>A/B-тести хуків і обкладинок</li>
+          </ul>
+          <a class="btn btn-neon btn-block" href="index.html#packs">Перейти на Overdrive · $790</a>
+        </article>
+      </div>
+      <article class="card">
+        <header class="card-h"><h2>Рахунки</h2></header>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Дата</th><th>Пакет</th><th>Сума</th><th>Статус</th><th><span class="sr">Дія</span></th></tr></thead>
+            <tbody>
+              <tr><td>28.11.2026</td><td>Surge</td><td>$389</td><td><span class="st st-live">Оплачено</span></td><td><a href="#" class="lnk">PDF</a></td></tr>
+              <tr><td>28.10.2026</td><td>Surge</td><td>$389</td><td><span class="st st-live">Оплачено</span></td><td><a href="#" class="lnk">PDF</a></td></tr>
+              <tr><td>28.09.2026</td><td>Spark</td><td>$149</td><td><span class="st st-live">Оплачено</span></td><td><a href="#" class="lnk">PDF</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ── КОМАНДА ── -->
+    <section class="panel" id="tab-team" role="tabpanel" aria-label="Команда" hidden>
+      <header class="panel-h"><h2 class="h3">Твоя команда</h2></header>
+      <div class="team-grid">
+        <article class="mate" style="--c:var(--magenta)"><span class="ava ava-l">KR</span><i class="on" title="Онлайн"></i><h3>Kira</h3><p>Вертикальний монтаж</p><dl><div><dt>Кліпів</dt><dd>21</dd></div><div><dt>Середнє</dt><dd>41 тис</dd></div></dl><button class="btn btn-ghost btn-sm btn-block">Написати</button></article>
+        <article class="mate" style="--c:var(--cyan)"><span class="ava ava-l">MX</span><i class="on" title="Онлайн"></i><h3>Max</h3><p>Мисливець за хайлайтами</p><dl><div><dt>Кліпів</dt><dd>17</dd></div><div><dt>Середнє</dt><dd>36 тис</dd></div></dl><button class="btn btn-ghost btn-sm btn-block">Написати</button></article>
+        <article class="mate" style="--c:var(--volt)"><span class="ava ava-l">DN</span><i title="Не в мережі"></i><h3>Dana</h3><p>Хуки й субтитри</p><dl><div><dt>Кліпів</dt><dd>10</dd></div><div><dt>Середнє</dt><dd>52 тис</dd></div></dl><button class="btn btn-ghost btn-sm btn-block">Написати</button></article>
+        <article class="mate mate-mgr" style="--c:var(--lilac)"><span class="ava ava-l">OL</span><i class="on" title="Онлайн"></i><h3>Oleh</h3><p>Менеджер акаунта</p><dl><div><dt>Відповідь</dt><dd>~15 хв</dd></div><div><dt>Звіт</dt><dd>пн</dd></div></dl><button class="btn btn-neon btn-sm btn-block">Чат з менеджером</button></article>
+      </div>
+    </section>
+
+    <!-- ── НАЛАШТУВАННЯ ── -->
+    <section class="panel" id="tab-settings" role="tabpanel" aria-label="Налаштування" hidden>
+      <div class="grid-2">
+        <article class="card">
+          <header class="card-h"><h2>Підключені акаунти</h2></header>
+          <ul class="conn">
+            <li><span class="c-ico" style="--c:#A855F7">Tw</span><div><b>Twitch</b><small>twitch.tv/voltage_tv</small></div><span class="st st-live">Підключено</span></li>
+            <li><span class="c-ico" style="--c:var(--cyan)">Tt</span><div><b>TikTok</b><small>@voltage.clips</small></div><span class="st st-live">Підключено</span></li>
+            <li><span class="c-ico" style="--c:var(--magenta)">Ig</span><div><b>Instagram</b><small>@voltage_tv</small></div><span class="st st-live">Підключено</span></li>
+            <li><span class="c-ico" style="--c:#FF3B5C">Yt</span><div><b>YouTube</b><small>не підключено</small></div><button class="btn btn-sm btn-ghost">Підключити</button></li>
+          </ul>
+        </article>
+        <article class="card">
+          <header class="card-h"><h2>Погодження кліпів</h2></header>
+          <div class="opts" role="radiogroup" aria-label="Режим погодження">
+            <label class="opt"><input type="radio" name="appr" checked><span><b>Кожен кліп</b><small>Нічого не виходить без твого «ок»</small></span></label>
+            <label class="opt"><input type="radio" name="appr"><span><b>Лише перші 10</b><small>Далі команда публікує сама</small></span></label>
+            <label class="opt"><input type="radio" name="appr"><span><b>Повна довіра</b><small>Публікуємо одразу, ти бачиш звіт</small></span></label>
+          </div>
+          <header class="card-h" style="margin-top:28px"><h2>Сповіщення</h2></header>
+          <ul class="toggles">
+            <li><span>Кліп чекає погодження</span><label class="sw"><input type="checkbox" checked><i></i></label></li>
+            <li><span>Кліп набрав 100 тис переглядів</span><label class="sw"><input type="checkbox" checked><i></i></label></li>
+            <li><span>Тижневий звіт на пошту</span><label class="sw"><input type="checkbox"><i></i></label></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/account.js?v=2" defer></script>
+</body>
+</html>
