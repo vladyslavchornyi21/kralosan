@@ -13,7 +13,7 @@
   setTimeout(markLoaded, 300); /* якщо вкладка у фоні й rAF не спрацьовує */
   var yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
 
-  /* підсвітка Twitch / Kick синхронно з екраном у 3D-сцені */
+  /* підсвітка Twitch / Kick / YouTube синхронно з екраном у 3D-сцені */
   var markPlat = function (kind) { $$('.hp').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-plat') === kind); }); };
   markPlat('twitch');
   d.addEventListener('kralosan:platform', function (e) { markPlat(e.detail); });
