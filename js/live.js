@@ -15,11 +15,14 @@
              ffmpeg -i in.mp4 -an -vf scale=1280:720,fps=30 -g 1 -crf 26 -pix_fmt yuv420p -movflags +faststart out.mp4
      cam   — де у кадрі вебка [x, y, ширина, висота] частками кадру; null, якщо її немає
      focus — центр вертикального кадру по ширині, 0…1
-     sub   — два рядки субтитрів
+     sub   — два рядки субтитрів; title, cat, chat — назва стріму, гра і репліки чату
      На сайті грає запис із live: true; решту видно лише за посиланням ?video=назва. Показувати на сайті тільки те, на що є дозвіл. */
   var RECORDS = {
     /* матч CS2, автор FoxxieDoxxie, CC0, https://archive.org/details/counter-strike-2-chelsea-vs-rb-leipzig-cs-2-fps-espsoirts-tournament-1 */
-    cs: { src: 'clips/cs-test.mp4', cam: null, focus: .62, sub: ['КРІЗЬ ДИМ', 'ВІН ЦЕ ЗРОБИВ?!'], live: true }
+    cs: { src: 'clips/cs-test.mp4', cam: null, focus: .62, sub: ['КРІЗЬ ДИМ', 'ВІН ЦЕ ЗРОБИВ?!'], live: true,
+      title: 'Катаємо до ранку', cat: 'Counter-Strike 2',
+      chat: [['nightowl', '#FF9B9B', 'всім привіт'], ['olya', '#FFD54F', 'яка мапа?'], ['krolik', '#81C784', 'я за чаєм'], ['b0bik', '#C39BFF', 'лол'], ['sasha', '#7FC8FF', 'довго ще?'],
+        ['zhenya77', '#FFB74D', 'він у димі!'], ['mr_pixel', '#4FC3F7', 'та не видно ж нічого'], ['nightowl', '#FF9B9B', 'КРІЗЬ ДИМ???'], ['dasha.ua', '#C6FF3D', '%, ЯК?!'], ['vova_tv', '#F48FB1', 'КЛІП! КЛІП!'], ['krolik', '#81C784', 'пропустив усе через чай'], ['mr_pixel', '#4FC3F7', 'ріжте це в тікток']] }
   };
   var ask = new URLSearchParams(location.search).get('video'), REC = null, VID = null;
   Object.keys(RECORDS).forEach(function (k) { if (k === ask || (!ask && RECORDS[k].live)) REC = RECORDS[k]; });
@@ -242,10 +245,29 @@
     cv.width = Math.round(W * D); cv.height = Math.round(H * D);
     var m = W <= 900, gut = Math.max(16, Math.min(48, W * .04)), wrap = Math.min(W, 1240);
     L.m = m; L.x0 = (W - wrap) / 2 + gut; L.x1 = W - L.x0;
-    if (reduce) { L.pw = Math.min(W - gut * 2, 900); L.cx = W / 2; L.cy = H * .5; }
-    else if (m) { L.pw = Math.min(W - gut * 2, (H * .4) * 16 / 9); L.cx = W / 2; L.cy = 250 + (H - 250 - 110) * .42; }
-    else { var free = L.x1 - (L.x0 + Math.min(W * .32, 430) + 40); L.pw = Math.min(free, H * .56 * 16 / 9); L.cx = L.x1 - L.pw / 2; L.cy = H * .47; }
-    L.ph = L.pw * 9 / 16;
+    var free = L.x1 - (L.x0 + Math.min(W * .32, 430) + 40);
+    /* вікно Twitch: шапка, відео рівно 16:9, рядок каналу, чат окремою панеллю (праворуч, на телефоні — знизу) */
+    var R = Math.round;
+    L.bar = m ? 40 : 46;
+    if (m) {
+      var wy = 230, bottom = H - 122, ww = R(Math.min(W - gut * 2, (H - wy - 200) * 16 / 9)), room;
+      L.pw = ww; L.ph = R(ww * 9 / 16); room = bottom - wy - L.bar - L.ph;
+      L.info = room >= 150 ? 54 : 0;
+      L.win = { x: R((W - ww) / 2), y: wy, w: ww, h: L.bar + L.ph + room };
+      L.chat = { x: L.win.x, y: wy + L.bar + L.ph + L.info, w: ww, h: room - L.info };
+      L.fx = W / 2;
+    } else {
+      var right = Math.min(W - gut, L.x1 + 120), left = L.x1 - free, full = right - left, availH = H - 100 - 140;
+      L.info = 66;
+      var cw0 = Math.max(190, Math.min(270, full * .27));
+      L.pw = R(Math.min(full - cw0, (availH - L.bar - L.info) * 16 / 9)); L.ph = R(L.pw * 9 / 16); cw0 = R(cw0);
+      var hh0 = L.bar + L.ph + L.info;
+      L.win = { x: R(right - L.pw - cw0), y: R(100 + Math.max(0, availH - hh0) / 2), w: L.pw + cw0, h: hh0 };
+      L.chat = { x: L.win.x + L.pw, y: L.win.y + L.bar, w: cw0, h: L.ph + L.info };
+      L.fx = L.x1 - free / 2;
+    }
+    if (reduce) L.fx = W / 2;
+    L.vx = L.win.x; L.vy = L.win.y + L.bar; L.cx = L.vx + L.pw / 2; L.cy = L.vy + L.ph / 2;
     /* фінал: висота центрального кліпу */
     if (reduce) L.ch = H * .8;
     else if (m) { var top = 232; L.ch = Math.min(H - top - 40, W * .5 * 16 / 9); L.ccy = top + (H - top) * .5 - 8; }
@@ -279,20 +301,94 @@
     X.restore();
   }
 
-  var CHAT = [['nightowl', '#FF9B9B', 'всім привіт'], ['olya', '#FFD54F', 'що за гра?'], ['krolik', '#81C784', 'я за чаєм'], ['b0bik', '#C39BFF', 'лол'], ['sasha', '#7FC8FF', 'довго ще?'],
+  /* '%' — нік відвідувача; у запису можуть бути свої репліки */
+  var CHAT = REC && REC.chat || [['nightowl', '#FF9B9B', 'всім привіт'], ['olya', '#FFD54F', 'що за гра?'], ['krolik', '#81C784', 'я за чаєм'], ['b0bik', '#C39BFF', 'лол'], ['sasha', '#7FC8FF', 'довго ще?'],
     ['zhenya77', '#FFB74D', 'тихо…'], ['mr_pixel', '#4FC3F7', 'ОДИН Є'], ['nightowl', '#FF9B9B', 'ДВА!!!'], ['dasha.ua', '#C6FF3D', '%, ЯК?!'], ['vova_tv', '#F48FB1', 'КЛІП! КЛІП!'], ['krolik', '#81C784', 'пропустив усе через чай'], ['mr_pixel', '#4FC3F7', 'ріжте це в тікток']];
-  function chat(x, y, w, n, fs, count, alpha) { /* y — низ останнього рядка */
-    if (alpha <= 0) return;
-    X.save(); X.globalAlpha = alpha; X.textBaseline = 'alphabetic'; X.textAlign = 'left';
-    var last = Math.floor(count), fr = count - last;
-    for (var i = 0; i < n; i++) {
-      var ix = last - i; if (ix < 0) break;
-      var c = CHAT[ix % CHAT.length], yy = y - (i + Math.min(1, fr * 3) - 1) * fs * 1.7;
-      X.globalAlpha = alpha * (i === 0 ? Math.min(1, fr * 3) : 1 - i / n * .75);
-      X.shadowColor = '#000'; X.shadowBlur = 6;
-      X.font = '800 ' + fs + 'px ' + TXT; X.fillStyle = c[1]; X.fillText(c[0], x, yy);
-      var nw = X.measureText(c[0] + ' ').width; X.font = '600 ' + fs + 'px ' + TXT; X.fillStyle = '#fff'; X.fillText(c[2].replace('%', NICK), x + nw, yy, w - nw);
+  function wrap(text, first, max) { /* перший рядок коротший: перед ним стоїть нік */
+    var lines = [''], room = first;
+    text.split(' ').forEach(function (wd) {
+      var cur = lines[lines.length - 1], next = cur ? cur + ' ' + wd : wd;
+      if (X.measureText(next).width <= room) lines[lines.length - 1] = next; else { lines.push(wd); room = max; }
+    });
+    return lines;
+  }
+  function chatPanel(count, alpha) {
+    var c = L.chat, fs = L.m ? 14 : 13.5, lh = fs * 1.42, pad = 14, head = L.m ? (c.h < 100 ? 0 : 30) : 38, box = L.m && c.h < 170 ? 0 : 46;
+    if (alpha <= 0 || c.h < 40) return;
+    X.save(); X.globalAlpha = alpha; X.textAlign = 'left';
+    X.fillStyle = '#18181B'; X.fillRect(c.x, c.y, c.w, c.h);
+    X.fillStyle = 'rgba(255,255,255,.1)'; if (L.m) X.fillRect(c.x, c.y, c.w, 1); else X.fillRect(c.x, c.y, 1, c.h);
+    if (head) X.fillRect(c.x, c.y + head, c.w, 1);
+    X.textBaseline = 'middle'; X.font = '800 13px ' + TXT; X.fillStyle = '#EFEFF1'; X.textAlign = 'center'; if (head) X.fillText('Чат стріму', c.x + c.w / 2, c.y + head / 2 + 1);
+    X.textAlign = 'left';
+    if (box) {
+      rr(X, c.x + 10, c.y + c.h - box + 4, c.w - 20, box - 14, 6); X.strokeStyle = 'rgba(255,255,255,.28)'; X.lineWidth = 1; X.stroke();
+      X.font = '600 13px ' + TXT; X.fillStyle = '#ADADB8'; X.fillText('Надіслати повідомлення', c.x + 20, c.y + c.h - box / 2 - 2, c.w - 40);
     }
+    /* знизу вгору; повідомлення, яке не влазить повністю, не малюємо */
+    var top = c.y + head + 6, y = c.y + c.h - box - 6, last = Math.floor(count), fr = Math.min(1, (count - last) * 3), max = c.w - pad * 2;
+    X.textBaseline = 'alphabetic';
+    for (var ix = last; ix >= 0; ix--) {
+      var m = CHAT[ix % CHAT.length];
+      X.font = '800 ' + fs + 'px ' + TXT; var nw = X.measureText(m[0] + ': ').width;
+      X.font = '600 ' + fs + 'px ' + TXT; var ls = wrap(m[2].replace('%', NICK), max - nw, max), k = ix === last ? fr : 1;
+      y -= (ls.length * lh + 5) * k; if (y < top) break;
+      X.globalAlpha = alpha * clamp((k - .6) / .4); /* спершу звільняється місце, тоді з'являється текст */
+      X.font = '800 ' + fs + 'px ' + TXT; X.fillStyle = m[1]; X.fillText(m[0] + ':', c.x + pad, y + fs);
+      X.font = '600 ' + fs + 'px ' + TXT; X.fillStyle = '#EFEFF1';
+      for (var li = 0; li < ls.length; li++) X.fillText(ls[li], c.x + pad + (li ? 0 : nw), y + fs + li * lh, max);
+    }
+    X.restore();
+  }
+
+  /* ═════ вікно Twitch навколо відео ═════ */
+  var TW = '#9146FF', GLITCH = typeof Path2D === 'function' && new Path2D('M5 3 3.5 6.5V19h4.5v2.5h2.5L13 19h3.5l4.5-4.5V3H5zm14 10.5L16.5 16H12l-2.5 2.5V16H6V5h13v8.5zM14 7.5h2v5h-2zm-4.5 0h2v5h-2z');
+  function clipWin() { rr(X, L.win.x, L.win.y, L.win.w, L.win.h, L.m ? 12 : 14); X.clip(); }
+  function twitch(count, alpha) { /* усе, крім самого відео */
+    if (alpha <= 0) return;
+    var b = L.win, by = b.y + L.bar / 2, tt = REC && REC.title || 'Ранкед до ранку', cat = REC && REC.cat || 'Шутери';
+    X.save(); X.globalAlpha = alpha;
+    X.save(); X.shadowColor = TW; X.shadowBlur = 46 * D; rr(X, b.x, b.y, b.w, b.h, 14); X.fillStyle = '#0E0E10'; X.fill(); X.restore();
+    X.save(); clipWin();
+    X.fillStyle = '#0E0E10'; X.fillRect(b.x, b.y, b.w, b.h);
+    X.fillStyle = '#1F1F23'; X.fillRect(b.x, b.y, b.w, L.bar);
+    X.textBaseline = 'middle'; X.textAlign = 'left';
+    if (GLITCH) { X.save(); X.translate(b.x + 12, by - 12); X.fillStyle = TW; X.fill(GLITCH); X.restore(); }
+    X.font = '800 17px ' + TXT; X.fillStyle = '#fff'; X.fillText('Twitch', b.x + 42, by + 1);
+    if (!L.m) {
+      var sw = Math.min(260, b.w * .34), sx0 = b.x + b.w / 2 - sw / 2;
+      rr(X, sx0, by - 14, sw, 28, 7); X.fillStyle = '#0E0E10'; X.fill(); X.strokeStyle = 'rgba(255,255,255,.2)'; X.lineWidth = 1; X.stroke();
+      X.font = '600 13px ' + TXT; X.fillStyle = '#ADADB8'; X.fillText('Пошук', sx0 + 12, by + 1);
+    }
+    X.beginPath(); X.arc(b.x + b.w - 24, by, 12, 0, 7); X.fillStyle = TW; X.fill();
+    if (L.info) {
+      var iy = L.vy + L.ph, ic = iy + L.info / 2, ar = L.m ? 17 : 21, tx = b.x + 14 + ar * 2 + 12, bt = 'Підписатися';
+      X.fillStyle = '#18181B'; X.fillRect(b.x, iy, L.pw, L.info);
+      X.beginPath(); X.arc(b.x + 14 + ar, ic, ar, 0, 7); X.fillStyle = VOLT; X.fill(); X.lineWidth = 2; X.strokeStyle = TW; X.stroke();
+      X.textAlign = 'center'; X.font = '800 ' + ar + 'px ' + TXT; X.fillStyle = VOID; X.fillText(NICK.charAt(0).toUpperCase(), b.x + 14 + ar, ic + 1);
+      X.font = '800 13px ' + TXT; var bw = X.measureText(bt).width + 26, bx = b.x + L.pw - 14 - bw;
+      rr(X, bx, ic - 16, bw, 32, 7); X.fillStyle = TW; X.fill(); X.fillStyle = '#fff'; X.fillText(bt, bx + bw / 2, ic + 1);
+      X.textAlign = 'left'; X.font = '800 15px ' + TXT; X.fillStyle = '#EFEFF1'; X.fillText(NICK, tx, ic - 9, bx - tx - 12);
+      X.font = '600 13px ' + TXT; X.fillStyle = '#ADADB8'; var full = tt + ' · ' + cat;
+      X.fillText(X.measureText(full).width <= bx - tx - 12 ? full : cat, tx, ic + 11, bx - tx - 12);
+    }
+    chatPanel(count, alpha);
+    X.restore();
+    X.restore();
+  }
+  function frame() { var b = L.win; rr(X, b.x, b.y, b.w, b.h, L.m ? 12 : 14); X.strokeStyle = TW; X.lineWidth = 2; X.stroke(); }
+  function controls(alpha) { /* кнопки плеєра поверх відео */
+    if (alpha <= 0) return;
+    var x = L.vx, w = L.pw, b = L.vy + L.ph, s = L.m ? 12 : 14, cy = b - s - 4;
+    X.save(); X.globalAlpha = alpha;
+    var g = X.createLinearGradient(0, b - 56, 0, b); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.7)'); X.fillStyle = g; X.fillRect(x, b - 56, w, 56);
+    X.fillStyle = '#fff'; X.fillRect(x + 14, cy - s / 2, s * .3, s); X.fillRect(x + 14 + s * .55, cy - s / 2, s * .3, s);
+    var vx = x + 14 + s * 2; X.beginPath(); X.moveTo(vx, cy - s * .2); X.lineTo(vx + s * .3, cy - s * .2); X.lineTo(vx + s * .7, cy - s * .55); X.lineTo(vx + s * .7, cy + s * .55); X.lineTo(vx + s * .3, cy + s * .2); X.lineTo(vx, cy + s * .2); X.closePath(); X.fill();
+    X.strokeStyle = '#fff'; X.lineWidth = 1.8; X.beginPath(); X.arc(vx + s * .7, cy, s * .45, -.9, .9); X.stroke();
+    var e = x + w - 14, q = s * .32; X.beginPath();
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (k) { var px = e - s / 2 + k[0] * s / 2, py = cy + k[1] * s / 2; X.moveTo(px - k[0] * q, py); X.lineTo(px, py); X.lineTo(px, py - k[1] * q); }); X.stroke();
+    rr(X, x + 12, L.vy + 12, L.m ? 40 : 46, L.m ? 20 : 23, 4); X.fillStyle = '#EB0400'; X.fill();
+    X.fillStyle = '#fff'; X.font = '800 ' + (L.m ? 12 : 13) + 'px ' + TXT; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('LIVE', x + 12 + (L.m ? 20 : 23), L.vy + 12 + (L.m ? 10.5 : 12));
     X.restore();
   }
 
@@ -336,45 +432,39 @@
     drawGame(clamp(gT), a + scrub * 40);
 
     /* світло за плеєром */
-    var hx = L.cx, hy = mix(L.cy, L.ccy, apart), hr = L.pw * .85;
+    var hx = mix(L.win.x + L.win.w / 2, L.fx, apart), hy = mix(L.cy, L.ccy, apart), hr = L.pw * .85;
     var hl = X.createRadialGradient(hx, hy, 0, hx, hy, hr);
     hl.addColorStop(0, 'rgba(124,58,237,' + (.34 + hype * .16) + ')'); hl.addColorStop(1, 'rgba(124,58,237,0)');
     X.fillStyle = hl; X.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
 
-    var x = L.cx - L.pw / 2, y = L.cy - L.ph / 2, w = L.pw, h = L.ph, cropW = h * 9 / 16, cx0 = x + clamp(VID ? REC.focus : .5, .16, .84) * w - cropW / 2, r = L.m ? 12 : 18;
-    /* шапка плеєра */
+    var x = L.vx, y = L.vy, w = L.pw, h = L.ph, cropW = Math.round(h * 9 / 16), cx0 = Math.round(x + clamp(VID ? REC.focus : .5, .16, .84) * w - cropW / 2);
     var chrome = 1 - seg(p, .5, .55);
-    if (chrome > 0) {
-      X.save(); X.globalAlpha = chrome; X.textBaseline = 'middle'; X.textAlign = 'left';
-      var fs = L.m ? 13 : 15, ty = y - fs * 1.35;
-      X.font = '800 ' + fs + 'px ' + TXT; X.fillStyle = RED; rr(X, x, ty - fs * .8, fs * 3.2, fs * 1.6, 5); X.fill();
-      X.fillStyle = '#fff'; X.textAlign = 'center'; X.fillText('LIVE', x + fs * 1.6, ty + 1); X.textAlign = 'left'; X.fillText(NICK, x + fs * 3.9, ty + 1, w * .6);
-      X.restore();
-    }
+    twitch(scrub * 5 + T * 6.9, chrome);
     var sx = GW / w;
-    if (apart < 1) {
+    if (laser <= 0) { /* ще не ріжемо: кадр одним шматком, без швів */
+      X.drawImage(game, x, y, w, h);
+      if (!VID) drawCam(X, x + w * .02, y + h - w * .15 - 34, w * .19, w * .14, hype, a);
+    } else if (apart < 1) {
       /* дві зайві половини кадру падають */
       [-1, 1].forEach(function (s) {
         X.save(); X.globalAlpha = 1 - apart;
         var px = s < 0 ? x : cx0 + cropW, pw = s < 0 ? cx0 - x : x + w - px;
         X.translate(px + pw / 2 + s * apart * w * .3, y + h / 2 + apart * apart * H * .45); X.rotate(s * apart * .5);
-        X.beginPath(); X.rect(-pw / 2 - (s > 0 ? 0 : 2), -h / 2, pw + 2, h); X.clip();
-        rr(X, s < 0 ? -pw / 2 : -pw / 2 - r * 2, -h / 2, pw + r * 2, h, r); X.clip();
+        X.beginPath(); X.rect(-pw / 2, -h / 2, pw, h); X.clip();
         X.drawImage(game, (px - x) * sx, 0, pw * sx, GH, -pw / 2, -h / 2, pw, h);
         X.fillStyle = 'rgba(7,4,15,' + laser * .45 + ')'; X.fillRect(-pw / 2, -h / 2, pw, h);
-        if (s < 0 && !VID) drawCam(X, -pw / 2 + w * .02, h / 2 - w * .16, w * .19, w * .14, hype, a);
+        if (s < 0 && !VID) drawCam(X, -pw / 2 + w * .02, h / 2 - w * .15 - 34, w * .19, w * .14, hype, a);
         X.restore();
       });
-      if (!L.m) { X.save(); X.globalAlpha = 1 - laser; var gx = x + w, gy = y + h, cg = X.createRadialGradient(gx, gy, 0, gx, gy, w * .42); cg.addColorStop(0, 'rgba(7,4,15,.8)'); cg.addColorStop(.55, 'rgba(7,4,15,.55)'); cg.addColorStop(1, 'rgba(7,4,15,0)'); X.fillStyle = cg; rr(X, x, y, w, h, r); X.fill(); X.restore(); }
-      if (!L.m) chat(x + w * .735, y + h - 16, w * .25, 6, Math.max(12, w * .0165), scrub * 5 + T * 6.9, 1 - laser);
     }
     if (apart <= 0) {
-      X.drawImage(game, (cx0 - x) * sx, 0, CROP, GH, cx0 - .5, y, cropW + 1, h);
+      if (laser > 0) X.drawImage(game, (cx0 - x) * sx, 0, CROP, GH, cx0, y, cropW, h);
       if (T >= .74 && !VID) { /* «серія» над кадром */
         var bq = clamp((T - .74) / .12); X.save(); X.globalAlpha = bq * (1 - laser); X.translate(L.cx, y + h * .3); var bs = 1 + (1 - out(bq)) * 1.2; X.scale(bs, bs);
         X.font = '400 ' + w * .06 + 'px ' + DISP; X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.lineWidth = w * .012; X.strokeStyle = VOID; X.strokeText('1 ПРОТИ 3', 0, 0); X.fillStyle = VOLT; X.fillText('1 ПРОТИ 3', 0, 0); X.restore();
       }
-      rr(X, x, y, w, h, r); X.strokeStyle = 'rgba(192,132,252,' + .5 * (1 - laser) + ')'; X.lineWidth = 1.5; X.stroke();
+      controls(1 - laser);
+      X.save(); X.globalAlpha = chrome; frame(); X.restore();
       if (laser > 0) { /* лезо проходить згори вниз */
         X.save(); X.shadowColor = VOLT; X.shadowBlur = 24 * D; X.strokeStyle = VOLT; X.lineWidth = 3; var ly = y - 14 + (h + 28) * ease(laser);
         X.beginPath(); X.moveTo(cx0, y - 14); X.lineTo(cx0, ly); X.moveTo(cx0 + cropW, y - 14); X.lineTo(cx0 + cropW, ly); X.stroke();
@@ -383,16 +473,12 @@
     } else {
       drawClip(build, sub, 1, a);
       var cw = mix(cropW, L.cw, apart), cyy = mix(L.cy, L.ccy, apart), sideW = L.cw * .84, dx = L.m ? L.cw * .56 : L.cw * .97;
-      dx = Math.min(dx, (Math.min(L.cx, W - L.cx) - sideW / 2 - (L.m ? -W * .06 : 12)));
+      dx = Math.min(dx, (Math.min(L.fx, W - L.fx) - sideW / 2 - (L.m ? -W * .06 : 12)));
       if (feeds > 0) {
-        card(L.cx - dx * feeds, cyy + L.ch * .03 * feeds, sideW, -.07 * feeds, feeds, 0, 1);
-        card(L.cx + dx * feeds, cyy + L.ch * .03 * feeds, sideW, .07 * feeds, feeds, 2, 1);
+        card(L.fx - dx * feeds, cyy + L.ch * .03 * feeds, sideW, -.07 * feeds, feeds, 0, 1);
+        card(L.fx + dx * feeds, cyy + L.ch * .03 * feeds, sideW, .07 * feeds, feeds, 2, 1);
       }
-      card(mix(cx0 + cropW / 2, L.cx, apart), cyy, cw, 0, feeds, 1, 1);
-    }
-    if (L.m) { /* рядків стільки, скільки влазить до шкали часу */
-      var rows = Math.max(0, Math.min(5, Math.floor((H - 122 - (y + h)) / 24)));
-      chat(L.x0, y + h + 4 + rows * 23.8, w, rows, 14, scrub * 5 + T * 6.9, 1 - laser);
+      card(mix(cx0 + cropW / 2, L.fx, apart), cyy, cw, 0, feeds, 1, 1);
     }
     if (!reduce) timeline(p < .27 ? scrub * (PEAK - .02) : PEAK - .02 + T * .02, T > 0 ? out(T) : 0, 1 - seg(p, .5, .58));
   }
