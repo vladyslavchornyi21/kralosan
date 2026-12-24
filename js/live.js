@@ -16,22 +16,32 @@
      cam   — де у кадрі вебка [x, y, ширина, висота] частками кадру; null, якщо її немає
      focus — центр вертикального кадру по ширині, 0…1
      sub   — два рядки субтитрів
-     Записи з live: false видно лише за посиланням ?video=назва. Показувати на сайті тільки те, на що є дозвіл. */
+     На сайті грає запис із live: true; решту видно лише за посиланням ?video=назва. Показувати на сайті тільки те, на що є дозвіл. */
   var RECORDS = {
-    /* проба: матч CS2, автор FoxxieDoxxie, CC0, https://archive.org/details/counter-strike-2-chelsea-vs-rb-leipzig-cs-2-fps-espsoirts-tournament-1 */
-    cs: { src: 'clips/cs-test.mp4', cam: null, focus: .62, sub: ['КРІЗЬ ДИМ', 'ВІН ЦЕ ЗРОБИВ?!'], live: false }
+    /* матч CS2, автор FoxxieDoxxie, CC0, https://archive.org/details/counter-strike-2-chelsea-vs-rb-leipzig-cs-2-fps-espsoirts-tournament-1 */
+    cs: { src: 'clips/cs-test.mp4', cam: null, focus: .62, sub: ['КРІЗЬ ДИМ', 'ВІН ЦЕ ЗРОБИВ?!'], live: true }
   };
   var ask = new URLSearchParams(location.search).get('video'), REC = null, VID = null;
   Object.keys(RECORDS).forEach(function (k) { if (k === ask || (!ask && RECORDS[k].live)) REC = RECORDS[k]; });
   if (REC) {
     var v0 = document.createElement('video');
-    v0.muted = true; v0.playsInline = true; v0.loop = true; v0.preload = 'auto'; v0.src = REC.src;
+    v0.muted = true; v0.playsInline = true; v0.loop = true; v0.preload = 'none'; v0.src = REC.src;
     /* поки відео не готове або не відкрилося, лишається намальована гра */
     v0.addEventListener('loadeddata', function () { VID = v0; if (reduce) { v0.addEventListener('seeked', still); v0.currentTime = v0.duration * .8; } });
-    v0.load();
+    /* вантажимо, лише коли глядач наближається до блоку; коротке play() потрібне iPhone, інакше він не віддає кадри */
+    var fetchVideo = function () {
+      v0.preload = 'auto'; v0.load();
+      if (!reduce) { var pr = v0.play(); if (pr) pr.then(function () { if (!playing) v0.pause(); }).catch(function () {}); }
+    };
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { near.disconnect(); fetchVideo(); } }, { rootMargin: '60% 0px' });
+      near.observe(sec);
+    } else fetchVideo();
   }
   /* k — місце в записі 0…1; run — грати самостійно */
+  var playing = false;
   function seekVideo(k, run) {
+    playing = run;
     if (reduce) return;
     if (run) { if (VID.paused) VID.play().catch(function () {}); return; }
     if (!VID.paused) VID.pause();
@@ -414,7 +424,7 @@
   var start = function () {
     if (reduce) { still(); return; }
     var wake = function () { if (visible && !document.hidden && !raf) { prev = performance.now(); raf = requestAnimationFrame(loop); } };
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (!visible) cur = -1; wake(); }).observe(sec);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (!visible) { cur = -1; if (VID) VID.pause(); } wake(); }).observe(sec);
     else { visible = true; wake(); }
     document.addEventListener('visibilitychange', wake);
   };
