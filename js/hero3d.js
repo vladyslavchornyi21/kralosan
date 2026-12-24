@@ -89,13 +89,16 @@
     });
   }
 
-  /* ── плеєр стріму: Twitch / Kick (по черзі) ── */
+  /* ── плеєр стріму: Twitch / Kick / YouTube (по черзі) ── */
   var PLATFORMS = {
     twitch: { name: 'TWITCH', accent: '#9146FF', ink: '#FFFFFF', chrome: '#18181B', panel: '#1F1F23', hex: 0x9146FF,
-      game: ['#2A1659', '#120A26'], sun: ['#B58CFF', '#7C3AED'], title: 'Ранкед до ранку · день 47', cat: 'Valorant', viewers: '2 481' },
+      game: ['#2A1659', '#120A26'], sun: ['#B58CFF', '#7C3AED'], title: 'Ранкед до ранку · день 47', cat: 'Valorant', viewers: '2 481', chat: 0 },
     kick: { name: 'KICK', accent: '#53FC18', ink: '#0B0E0F', chrome: '#0B0E0F', panel: '#141718', hex: 0x53FC18,
-      game: ['#0F2A1A', '#07120C'], sun: ['#9BFF6B', '#2FB80C'], title: 'IRL по нічному Києву', cat: 'IRL', viewers: '1 936' }
+      game: ['#0F2A1A', '#07120C'], sun: ['#9BFF6B', '#2FB80C'], title: 'IRL по нічному Києву', cat: 'IRL', viewers: '1 936', chat: 4 },
+    youtube: { name: 'YouTube', accent: '#FF0033', ink: '#FFFFFF', chrome: '#0F0F0F', panel: '#1C1C1C', hex: 0xFF0033,
+      game: ['#3A0D1C', '#16060C'], sun: ['#FFB199', '#FF0033'], title: 'Проходимо хорор наосліп', cat: 'Хорор', viewers: '3 127', chat: 7 }
   };
+  var ORDER = Object.keys(PLATFORMS);
   var chatLines = [
     ['nightowl', '#FF6B6B', 'КЛАТЧ!!! 🔥'], ['mr_pixel', '#4FC3F7', 'ріжте це в тікток'], ['dasha.ua', '#C6FF3D', 'ахахах чат зламався'],
     ['zhenya77', '#FFB74D', 'GG WP'], ['b0bik', '#BA68C8', 'це легенда'], ['krolik', '#81C784', '1 hp і виграв 😱'],
@@ -173,7 +176,7 @@
       g.fillStyle = '#fff'; g.font = F(800, 16); g.fillText('ЧАТ СТРІМУ', chx + 18, 90);
       g.font = F(700, 15);
       for (var c = 0; c < chatLines.length; c++) {
-        var L = chatLines[(c + (kind === 'kick' ? 4 : 0)) % chatLines.length], ly2 = 136 + c * 40;
+        var L = chatLines[(c + P.chat) % chatLines.length], ly2 = 136 + c * 40;
         g.fillStyle = L[1]; g.fillText(L[0] + ':', chx + 16, ly2);
         var nx = chx + 22 + g.measureText(L[0] + ':').width;
         g.fillStyle = 'rgba(255,255,255,.88)'; g.font = F(600, 15); g.fillText(L[2], nx, ly2);
@@ -195,10 +198,11 @@
       g.fillStyle = P.ink;
       g.beginPath(); g.arc(70, h / 2, 20, 0, 7); g.fill();
       g.font = '800 80px Manrope, Arial, sans-serif'; g.textBaseline = 'middle';
-      g.fillText(P.name, 112, h / 2 + 4);
+      g.fillText(P.name, 112, h / 2 + 4, w - 112 - 36);
     }, 2);
   }
-  var streamTexs = { twitch: streamTexture('twitch'), kick: streamTexture('kick') };
+  var streamTexs = {}, badgeTexs = {};
+  ORDER.forEach(function (k) { streamTexs[k] = streamTexture(k); badgeTexs[k] = badgeTexture(k); });
   var streamTex = streamTexs.twitch;
 
   function glowTex(color) {
@@ -220,7 +224,6 @@
   var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#A855F7'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .85 }));
   halo.scale.set(sw * 2.2, sw * 1.6, 1); halo.position.z = -.4;
   stream.add(halo);
-  var badgeTexs = { twitch: badgeTexture('twitch'), kick: badgeTexture('kick') };
   var bW = 2.3, bH = bW * 150 / 520;
   var badge = new THREE.Mesh(new THREE.PlaneGeometry(bW, bH), new THREE.MeshBasicMaterial({ map: badgeTexs.twitch, transparent: true }));
   badge.position.set(-sw / 2 + bW / 2, sh / 2 + bH / 2 + .14, .06);
@@ -388,8 +391,8 @@
     badge.material.opacity = introS;
     frame.material.opacity = .9 * introS * (.85 + .15 * Math.sin(t * 3));
     stream.position.y = Math.sin(t * .7) * .08;
-    /* кожні 6 с екран перемикається Twitch ↔ Kick */
-    if (!reduce) setPlatform(Math.floor(t / 6) % 2 ? 'kick' : 'twitch');
+    /* кожні 6 с екран перемикається: Twitch → Kick → YouTube */
+    if (!reduce) setPlatform(ORDER[Math.floor(t / 6) % ORDER.length]);
 
     for (var i = 0; i < clips.length; i++) placeClip(clips[i], t);
     for (var r = 0; r < rings.length; r++) rings[r].rotation.z = t * (.04 + r * .015) * (r % 2 ? -1 : 1);
@@ -406,7 +409,7 @@
     document.fonts.ready.then(function () {
       if (done) return; done = true;
       clips.forEach(function (m, i) { m.material.map.dispose(); m.material.map = clipTexture(i); });
-      ['twitch', 'kick'].forEach(function (k) {
+      ORDER.forEach(function (k) {
         streamTexs[k].dispose(); streamTexs[k] = streamTexture(k);
         badgeTexs[k].dispose(); badgeTexs[k] = badgeTexture(k);
       });

@@ -141,6 +141,7 @@ main{overflow-x:clip}
   transition:box-shadow .4s var(--ease),border-color .4s,background-color .4s}
 .hp svg{width:18px;height:18px;fill:var(--c)}
 .hp-kick{--c:#53FC18}
+.hp-yt{--c:#FF0033}
 .hp.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent),0 0 24px -4px var(--c)}
 .hero-meta{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:48px}
 .hero-meta li{display:flex;flex-direction:column;gap:2px;padding-left:14px;border-left:2px solid var(--purple)}
@@ -426,5 +427,8 @@ main{overflow-x:clip}
   .hero-meta b{font-size:14px}
   .hero-meta li{padding:10px 6px}
   .hero-meta span{font-size:10px}
-  .hp-lbl{flex-basis:100%!important;text-align:center}
+  .hero-plats{gap:6px}
+  .hp{padding:7px 9px 7px 7px;gap:6px;font-size:12px}
 }
+/* підпис окремим рядком, щоб три платформи стали в один ряд */
+@media (max-width:600px){.hp-lbl{flex-basis:100%!important;margin:0;text-align:center}}
