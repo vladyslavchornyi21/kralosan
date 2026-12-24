@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -307,34 +307,48 @@
       <h2 id="s-t" class="h-big reveal">Наступний стрім<br><span class="neon-txt">вже стане кліпами.</span></h2>
       <p class="lead">Залиш заявку. Менеджер передзвонить, відповість на питання, підбере пакет і запустить команду.</p>
     </div>
-    <form class="lead-form" id="leadForm" novalidate>
-      <div class="lf-row">
-        <label class="lf"><span>Нік стрімера</span><input name="nick" required autocomplete="nickname" placeholder="наприклад, voltage_tv"></label>
-        <label class="lf"><span>Де стрімиш</span>
-          <select name="platform">
-            <option>Twitch</option><option>YouTube</option><option>Kick</option><option>Інше</option>
-          </select>
-        </label>
-      </div>
-      <label class="lf"><span>Посилання на канал</span><input name="url" type="url" required placeholder="https://twitch.tv/..."></label>
-      <div class="lf-row">
-        <label class="lf"><span>Телефон</span><input name="phone" type="tel" required autocomplete="tel" placeholder="+380 67 123 45 67"></label>
-        <label class="lf"><span>Коли зручно говорити</span>
-          <select name="call_time">
-            <option>Будь-коли</option><option>Зранку</option><option>Вдень</option><option>Увечері</option>
-          </select>
-        </label>
-      </div>
-      <label class="lf"><span>Telegram (необов'язково)</span><input name="telegram" placeholder="@username"></label>
-      <label class="lf"><span>Що важливо знати менеджеру (необов'язково)</span><textarea name="comment" rows="3" placeholder="Скільки стрімиш, чого хочеш від кліпів, які є питання"></textarea></label>
-      <p class="lf-err" role="alert" hidden></p>
-      <button class="btn btn-neon btn-lg btn-block magnetic" type="submit">Чекаю на дзвінок <span aria-hidden="true">⚡</span></button>
-      <p class="lf-ok" role="status" hidden></p>
-    </form>
+    <div class="start-act reveal">
+      <a class="btn btn-neon btn-lg magnetic" href="#start">Залишити заявку <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>
 
 </main>
+
+<!-- ═══════════ ЗАЯВКА (вікно) ═══════════ -->
+<dialog class="lead-dlg" id="leadDlg" aria-labelledby="ld-t">
+  <div class="ld-head">
+    <div>
+      <h2 id="ld-t">Залиш заявку</h2>
+      <p>Менеджер передзвонить і підбере пакет під твій канал.</p>
+    </div>
+    <button class="ld-x" type="button" aria-label="Закрити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <form class="lead-form" id="leadForm" novalidate>
+    <div class="lf-row">
+      <label class="lf"><span>Нік стрімера</span><input name="nick" required autocomplete="nickname" placeholder="наприклад, voltage_tv"></label>
+      <label class="lf"><span>Де стрімиш</span>
+        <select name="platform">
+          <option>Twitch</option><option>YouTube</option><option>Kick</option><option>Інше</option>
+        </select>
+      </label>
+    </div>
+    <label class="lf"><span>Посилання на канал</span><input name="url" type="url" required placeholder="https://twitch.tv/..."></label>
+    <div class="lf-row">
+      <label class="lf"><span>Телефон</span><input name="phone" type="tel" required autocomplete="tel" placeholder="+380 67 123 45 67"></label>
+      <label class="lf"><span>Коли зручно говорити</span>
+        <select name="call_time">
+          <option>Будь-коли</option><option>Зранку</option><option>Вдень</option><option>Увечері</option>
+        </select>
+      </label>
+    </div>
+    <label class="lf"><span>Telegram (необов'язково)</span><input name="telegram" placeholder="@username"></label>
+    <label class="lf"><span>Що важливо знати менеджеру (необов'язково)</span><textarea name="comment" rows="3" placeholder="Скільки стрімиш, чого хочеш від кліпів, які є питання"></textarea></label>
+    <p class="lf-err" role="alert" hidden></p>
+    <button class="btn btn-neon btn-lg btn-block magnetic" type="submit">Чекаю на дзвінок <span aria-hidden="true">⚡</span></button>
+    <p class="lf-ok" role="status" hidden></p>
+  </form>
+</dialog>
 
 <footer class="ftr">
   <div class="wrap ftr-in">
@@ -348,7 +362,7 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" defer></script>
-<script src="js/hero3d.js?v=15" defer></script>
-<script src="js/main.js?v=15" defer></script>
+<script src="js/hero3d.js?v=16" defer></script>
+<script src="js/main.js?v=16" defer></script>
 </body>
 </html>
