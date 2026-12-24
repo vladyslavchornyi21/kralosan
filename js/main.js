@@ -165,6 +165,29 @@
         .catch(function () { showErr('Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.'); })
         .then(function () { sendBtn.disabled = false; });
     });
+    /* вікно заявки: його відкриває будь-яке посилання на #start, також з інших сторінок */
+    var dlg = $('#leadDlg');
+    var openLead = function () {
+      if (dlg.open) return;
+      okBox.hidden = true;
+      dlg.showModal();
+      d.body.style.overflow = 'hidden';
+    };
+    $$('a[href="#start"]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); openLead(); });
+    });
+    $('.ld-x', dlg).addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('close', function () { d.body.style.overflow = ''; });
+    /* клік по затемненню закриває вікно; рахуємо лише натискання, яке почалося поза вікном */
+    var outside = function (e) {
+      var r = dlg.getBoundingClientRect();
+      return e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+    };
+    var downOut = false;
+    dlg.addEventListener('pointerdown', function (e) { downOut = outside(e); });
+    dlg.addEventListener('click', function (e) { if (downOut && outside(e)) dlg.close(); });
+    if (location.hash === '#start') openLead();
+
     $$('input', form).forEach(function (i) {
       i.addEventListener('input', function () { i.classList.remove('err'); i.removeAttribute('aria-invalid'); showErr(''); });
     });
