@@ -13,27 +13,32 @@
   var QUARTER_OFF = .15;
   var PROMOS = { KRALO10: .10 };
 
-  var PLANS = {
-    spark: { name: 'Spark', price: 149, desc: '1 нарізчик · 20 кліпів · 1 платформа', tag: 'Для старту' },
-    surge: { name: 'Surge', price: 389, desc: '3 нарізчики · 60 кліпів · 3 платформи', tag: 'Популярний', hot: true },
-    overdrive: { name: 'Overdrive', price: 790, desc: '6 нарізчиків + менеджер · 150 кліпів', tag: 'Максимум' }
-  };
-
-  /* ── параметри з посилання ── */
+  /* ── узгоджений пакет із посилання менеджера ──
+     checkout.html?price=389&clippers=3&clips=60&plats=tt,ig,yt (обов'язкова лише ціна, $ за місяць).
+     У справжній оплаті суму має перевіряти сервер: посилання можна змінити вручну. */
   var q = new URLSearchParams(location.search);
-  var state = {
-    plan: PLANS[q.get('plan')] || q.get('plan') === 'custom' ? q.get('plan') : 'surge',
-    period: q.get('period') === 'quarter' ? 'quarter' : 'month',
-    promo: null,
-    method: 'card'
+  var num = function (k) { var v = Number(q.get(k)); return isFinite(v) && v > 0 ? v : 0; };
+  var word = function (n, one, few, many) {
+    var a = n % 10, b = n % 100;
+    return n + ' ' + (a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many);
   };
-  if (!state.plan) state.plan = 'surge';
-  if (q.get('plan') === 'custom') {
-    var price = Math.max(50, Math.min(5000, parseInt(q.get('price'), 10) || 300));
-    var cl = parseInt(q.get('clippers'), 10) || 2, clips = parseInt(q.get('clips'), 10) || 40;
-    var plats = (q.get('plats') || 'tt').split(',').filter(Boolean).length;
-    PLANS.custom = { name: 'Свій пакет', price: price, desc: cl + ' нарізч. · ' + clips + ' кліпів · ' + plats + ' платф.', tag: 'Конструктор' };
+  var price = Math.round(num('price') * 100) / 100;
+  if (!price) { /* без узгодженої ціни платити нема за що: ведемо на заявку */
+    $('#coMain').hidden = true; $('#demoBar').hidden = true; $('.steps').hidden = true; $('#coEmpty').hidden = false;
+    return;
   }
+  var clippers = Math.floor(num('clippers')), clips = Math.floor(num('clips'));
+  var plats = (q.get('plats') || '').split(',').filter(Boolean).length;
+  var PLAN = {
+    name: 'Кліпи під ключ',
+    price: price,
+    desc: [
+      clippers && word(clippers, 'нарізчик', 'нарізчики', 'нарізчиків'),
+      clips && word(clips, 'кліп', 'кліпи', 'кліпів') + ' на місяць',
+      plats && word(plats, 'платформа', 'платформи', 'платформ')
+    ].filter(Boolean).join(' · ') || 'Умови узгоджено з менеджером'
+  };
+  var state = { period: q.get('period') === 'quarter' ? 'quarter' : 'month', promo: null, method: 'card' };
 
   var money = function (v) {
     var r = Math.round(v * 100) / 100, whole = r % 1 === 0;
@@ -41,16 +46,9 @@
   };
   var uah = function (v) { return '₴' + Math.round(v * RATE).toLocaleString('uk-UA'); };
 
-  /* ── вибір пакета ── */
-  var plansBox = $('#plans');
-  var keys = Object.keys(PLANS);
-  if (PLANS.custom) plansBox.classList.add('has-custom');
-  plansBox.innerHTML = keys.map(function (k) {
-    var p = PLANS[k];
-    return '<label class="pl"><input type="radio" name="plan" value="' + k + '"' + (k === state.plan ? ' checked' : '') + '>' +
-      '<span><b>' + p.name + '</b><small>' + p.desc + '</small><em class="pl-p" style="font-style:normal">$' + p.price + ' <i>/міс</i></em></span></label>';
-  }).join('');
-  $$('input[name=plan]').forEach(function (i) { i.addEventListener('change', function () { state.plan = i.value; render(); }); });
+  $('#agName').textContent = $('#sumName').textContent = PLAN.name;
+  $('#agDesc').textContent = $('#sumDesc').textContent = PLAN.desc;
+  $('#agPrice').textContent = money(PLAN.price) + ' /міс';
 
   /* ── період ── */
   var perBtns = $$('.co-period button');
@@ -76,7 +74,7 @@
 
   /* ── розрахунок ── */
   function calc() {
-    var p = PLANS[state.plan];
+    var p = PLAN;
     var months = state.period === 'quarter' ? 3 : 1;
     var sub = p.price * months;
     var disc = state.period === 'quarter' ? sub * QUARTER_OFF : 0;
@@ -89,10 +87,6 @@
   }
   function render() {
     var c = calc();
-    $('#sumName').textContent = c.p.name;
-    $('#sumDesc').textContent = c.p.desc;
-    $('#sumTag').textContent = c.p.tag;
-    $('#sumTag').className = 'pack-tag' + (c.p.hot ? ' pack-tag-hot' : '');
     $('#sumPerLbl').textContent = 'Пакет, ' + (c.months === 3 ? '3 місяці' : '1 місяць');
     $('#sumSub').textContent = money(c.sub);
     $('#rowDisc').hidden = !c.disc; $('#sumDisc').textContent = '−' + money(c.disc);

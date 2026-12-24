@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Оформлення пакета — kralosan.tv</title>
+<title>Оплата пакета — kralosan.tv</title>
 <meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#07040F">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=14">
-<link rel="stylesheet" href="css/checkout.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/checkout.css?v=15">
 </head>
 <body class="co">
 <div class="grain" aria-hidden="true"></div>
@@ -26,18 +26,24 @@
   <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Захищена оплата</p>
 </header>
 
-<div class="demo-bar" role="note">
+<div class="demo-bar" id="demoBar" role="note">
   <b>ДЕМО-РЕЖИМ</b> — гроші не списуються, дані картки нікуди не надсилаються.
   Тестова картка <code data-fill="4242424242424242">4242 4242 4242 4242</code> (успіх) або <code data-fill="4000000000000002">4000 0000 0000 0002</code> (відмова банку), будь-яка дата й CVV.
 </div>
 
-<main class="co-main">
+<main class="co-empty" id="coEmpty" hidden>
+  <h1>Спершу узгодимо пакет</h1>
+  <p>Оплата відкривається за посиланням від менеджера. Залиш заявку: він передзвонить, підбере пакет під твій канал і надішле посилання із сумою.</p>
+  <a class="btn btn-neon btn-lg" href="index.html#start">Залишити заявку <span aria-hidden="true">→</span></a>
+</main>
+
+<main class="co-main" id="coMain">
   <form class="co-form" id="coForm" novalidate>
 
     <!-- 1. ПАКЕТ -->
     <section class="co-sec" data-step="1" aria-labelledby="s1">
       <h2 id="s1"><span>01</span>Твій пакет</h2>
-      <div class="plans" id="plans" role="radiogroup" aria-label="Пакет"></div>
+      <div class="agreed"><div><b id="agName"></b><small id="agDesc"></small></div><span class="agreed-p" id="agPrice"></span></div>
       <div class="period co-period" role="radiogroup" aria-label="Період оплати">
         <button type="button" role="radio" aria-checked="true" data-period="month">Щомісяця</button>
         <button type="button" role="radio" aria-checked="false" data-period="quarter">За 3 місяці <em>−15%</em></button>
@@ -106,8 +112,8 @@
   <aside class="summary" aria-label="Підсумок замовлення">
     <p class="sum-lbl">Замовлення</p>
     <div class="sum-plan">
-      <div><h3 id="sumName">Surge</h3><p id="sumDesc">3 нарізчики · 60 кліпів · 3 платформи</p></div>
-      <span class="pack-tag pack-tag-hot" id="sumTag">Популярний</span>
+      <div><h3 id="sumName"></h3><p id="sumDesc"></p></div>
+      <span class="pack-tag pack-tag-hot">Узгоджено</span>
     </div>
     <dl class="sum-rows">
       <div><dt id="sumPerLbl">Пакет, 1 місяць</dt><dd id="sumSub">$389</dd></div>
@@ -173,6 +179,6 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/checkout.js?v=14" defer></script>
+<script src="js/checkout.js?v=15" defer></script>
 </body>
 </html>
