@@ -1,4 +1,4 @@
-/* KRALOSAN — інтерфейс: меню, появи, кроки, пакети, конструктор, заявка */
+/* KRALOSAN — інтерфейс: меню, появи, кроки, заявка */
 (function () {
   'use strict';
   var d = document, root = d.documentElement;
@@ -119,115 +119,54 @@
       });
       b.addEventListener('pointerleave', function () { b.style.transform = ''; });
     });
-
-    /* нахил карток пакетів */
-    $$('.tilt').forEach(function (c) {
-      c.addEventListener('pointermove', function (e) {
-        var r = c.getBoundingClientRect();
-        var px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
-        c.style.transform = 'rotateY(' + px * 7 + 'deg) rotateX(' + -py * 7 + 'deg) translateZ(0)';
-      });
-      c.addEventListener('pointerleave', function () { c.style.transform = ''; });
-    });
-  }
-
-  /* ── плавна зміна числа ── */
-  function countTo(el, to, fmt) {
-    fmt = fmt || function (v) { return Math.round(v).toLocaleString('uk-UA'); };
-    var from = parseFloat(el.getAttribute('data-v') || '0');
-    el.setAttribute('data-v', to);
-    if (reduce || from === to) { el.textContent = fmt(to); return; }
-    var t0 = performance.now(), dur = 450;
-    (function step(now) {
-      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = fmt(from + (to - from) * e);
-      if (k < 1) requestAnimationFrame(step);
-    })(t0);
-  }
-
-  /* ── період оплати ── */
-  var periodBtns = $$('.period button');
-  var period = 'month';
-  /* кнопки «Обрати …» ведуть на оформлення з вибраним пакетом і періодом */
-  var setPackLinks = function () {
-    $$('[data-pick]').forEach(function (a) {
-      a.href = 'checkout.html?plan=' + a.getAttribute('data-pick').toLowerCase() + '&period=' + period;
-    });
-  };
-  periodBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      periodBtns.forEach(function (x) { x.setAttribute('aria-checked', x === b); });
-      period = b.getAttribute('data-period');
-      var q = period === 'quarter';
-      $$('.pack').forEach(function (p) {
-        var base = +p.getAttribute('data-base');
-        countTo($('.amt', p), q ? Math.round(base * .85) : base);
-      });
-      setPackLinks();
-    });
-  });
-  setPackLinks();
-  var packSel = $('#packSel');
-
-  /* ── конструктор ── */
-  var bc = $('#bClippers'), bk = $('#bClips');
-  if (bc && bk) {
-    var oc = $('#oClippers'), ok = $('#oClips');
-    var price = $('#bPrice'), posts = $('#bPosts'), reach = $('#bReach'), meter = $('#bMeter');
-    var fill = function (r) { r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); };
-    var fmtK = function (v) {
-      if (v >= 1e6) return (v / 1e6).toFixed(1).replace('.', ',') + ' млн';
-      if (v >= 1e3) return Math.round(v / 1e3) + ' тис';
-      return Math.round(v);
-    };
-    var calc = function () {
-      /* кліпів не може бути більше, ніж реально зроблять нарізчики (≈8 на людину на тиждень) */
-      var cl = +bc.value;
-      var maxClips = cl * 8;
-      if (+bk.value > maxClips) bk.value = maxClips;
-      oc.textContent = cl; ok.textContent = bk.value;
-      fill(bc); fill(bk);
-      var plats = $$('input[name=plat]:checked').length || 1;
-      if (!$$('input[name=plat]:checked').length) $('input[name=plat]').checked = true;
-      var adds = $$('input[name=add]:checked').reduce(function (s, i) { return s + +i.value; }, 0);
-      var clipsMonth = Math.round(+bk.value * 4.33);
-      var total = 59 * cl + clipsMonth * 4.2 + (plats - 1) * 45 + adds;
-      var pubs = clipsMonth * plats;
-      var lo = pubs * 900, hi = pubs * 6500;
-      countTo(price, Math.round(total / 5) * 5);
-      countTo(posts, pubs);
-      reach.textContent = fmtK(lo) + '–' + fmtK(hi);
-      meter.style.width = Math.min(100, pubs / 650 * 100) + '%';
-      /* «Хочу такий пакет» → оформлення зі зібраною конфігурацією */
-      $('#bPick').href = 'checkout.html?plan=custom&price=' + Math.round(total / 5) * 5 + '&clippers=' + cl +
-        '&clips=' + clipsMonth + '&plats=' + $$('input[name=plat]:checked').map(function (i) { return i.value; }).join(',') +
-        '&adds=' + $$('input[name=add]:checked').length;
-    };
-    $$('#builderForm input').forEach(function (i) { i.addEventListener('input', calc); i.addEventListener('change', calc); });
-    calc();
   }
 
   /* ── заявка ── */
+  /* Адреса, куди йде заявка (POST, поля форми). Поки порожня — заявка НЕ надсилається,
+     і форма чесно каже про це. Токени й паролі сюди не писати: цей файл бачать усі. */
+  var LEAD_ENDPOINT = '';
   var form = $('#leadForm');
   if (form) {
+    var errBox = $('.lf-err', form), okBox = $('.lf-ok', form), sendBtn = $('[type=submit]', form);
+    var problem = function (i) {
+      var v = i.value.trim();
+      if (!v) return i.required ? 'Заповни виділені поля.' : '';
+      if (i.type === 'url' && !/^https?:\/\/\S+\.\S+/.test(v)) return 'Посилання на канал має починатися з https://';
+      if (i.type === 'tel') {
+        var n = v.replace(/\D/g, '').length;
+        if (n < 10 || n > 15 || /[^\d\s()+.-]/.test(v)) return 'Перевір номер телефону: менеджер дзвонитиме саме на нього.';
+      }
+      return '';
+    };
+    var showErr = function (msg) { errBox.textContent = msg; errBox.hidden = !msg; };
+    var done = function (msg) { okBox.textContent = msg; okBox.hidden = false; form.reset(); };
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var bad = null;
-      $$('input[required]', form).forEach(function (i) {
-        var okv = i.value.trim() && (i.type !== 'url' || /^https?:\/\/\S+\.\S+/.test(i.value.trim()));
-        i.classList.toggle('err', !okv);
-        i.setAttribute('aria-invalid', !okv);
-        if (!okv && !bad) bad = i;
+      if (sendBtn.disabled) return;
+      okBox.hidden = true;
+      var bad = null, msg = '';
+      $$('input', form).forEach(function (i) {
+        var p = problem(i);
+        i.classList.toggle('err', !!p);
+        i.setAttribute('aria-invalid', !!p);
+        if (p && !bad) { bad = i; msg = p; }
       });
+      showErr(msg);
       if (bad) { bad.focus(); return; }
-      var data = {};
-      new FormData(form).forEach(function (v, k) { data[k] = v; });
-      /* TODO: підключити відправку (Telegram-бот, e-mail або CRM). Поки що — лише в консоль. */
-      console.info('Заявка KRALOSAN', data);
-      $('.lf-ok', form).hidden = false;
-      form.reset();
-      if (packSel) packSel.value = 'Surge';
+
+      if (!LEAD_ENDPOINT) { done('Демо: форма працює, але заявку ще нікуди не надіслано.'); return; }
+      sendBtn.disabled = true;
+      fetch(LEAD_ENDPOINT, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          done('Заявку прийнято! Менеджер передзвонить тобі.');
+        })
+        .catch(function () { showErr('Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.'); })
+        .then(function () { sendBtn.disabled = false; });
     });
-    $$('input', form).forEach(function (i) { i.addEventListener('input', function () { i.classList.remove('err'); i.removeAttribute('aria-invalid'); }); });
+    $$('input', form).forEach(function (i) {
+      i.addEventListener('input', function () { i.classList.remove('err'); i.removeAttribute('aria-invalid'); showErr(''); });
+    });
   }
 })();

@@ -30,19 +30,14 @@
 .lf-row-3{grid-template-columns:1fr 1fr}
 
 /* пакети */
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
-.plans.has-custom{grid-template-columns:repeat(2,1fr)}
-.pl{position:relative;cursor:pointer}
-.pl input{position:absolute;opacity:0}
-.pl>span{display:flex;flex-direction:column;gap:4px;height:100%;padding:16px 16px 14px;border-radius:var(--r);border:1px solid var(--line-2);background:rgba(255,255,255,.02);transition:all .2s}
-.pl b{font:400 20px var(--f-d)}
-.pl small{color:var(--tx-3);font-size:12px;line-height:1.4}
-.pl .pl-p{margin-top:auto;padding-top:8px;font:400 18px var(--f-d);color:var(--lilac)}
-.pl .pl-p i{font:700 12px var(--f-t);font-style:normal;color:var(--tx-3)}
-.pl:hover>span{border-color:var(--lilac)}
-.pl input:checked+span{border-color:var(--purple);background:linear-gradient(160deg,rgba(124,58,237,.35),rgba(124,58,237,.08));box-shadow:0 0 0 1px var(--purple),0 10px 40px -14px var(--purple)}
-.pl input:checked+span::after{content:"";position:absolute;top:14px;right:14px;width:20px;height:20px;border-radius:50%;background:var(--volt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' stroke='%230B0614' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
-.pl input:focus-visible+span{outline:2px solid var(--volt);outline-offset:3px}
+.agreed{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px;padding:18px 20px;border-radius:var(--r);border:1px solid var(--purple);background:linear-gradient(160deg,rgba(124,58,237,.35),rgba(124,58,237,.08))}
+.agreed b{display:block;font:400 20px/1.2 var(--f-d)}
+.agreed small{color:var(--tx-2);font-size:13px}
+.agreed-p{font:400 20px var(--f-d);color:var(--lilac);white-space:nowrap}
+.co-empty{max-width:640px;margin:0 auto;padding:clamp(64px,14vh,140px) var(--gut);text-align:center}
+.co-empty h1{font:400 clamp(28px,5vw,44px)/1.1 var(--f-d)}
+.co-empty p{margin:18px 0 28px;color:var(--tx-2)}
+[hidden]{display:none!important}
 .co-period{display:inline-flex}
 
 /* способи оплати */
@@ -172,10 +167,6 @@
   .steps{order:3;width:100%;margin:0;justify-content:space-between}
   .steps li{padding:6px 10px 6px 6px;font-size:12px}
   .secure{margin-left:auto}
-  .plans,.plans.has-custom{grid-template-columns:1fr}
-  .pl>span{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding-right:48px}
-  .pl small{flex-basis:100%;order:3}
-  .pl .pl-p{margin:0 0 0 auto;padding:0}
   .methods{grid-template-columns:1fr 1fr}
 }
 @media (max-width:520px){
