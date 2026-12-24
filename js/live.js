@@ -10,6 +10,35 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var NICK = 'voltage_tv';
 
+  /* ═════ справжній запис замість намальованої гри ═════
+     src   — відео 16:9 без звуку, де кожен кадр ключовий (інакше скрол смикатиметься):
+             ffmpeg -i in.mp4 -an -vf scale=1280:720,fps=30 -g 1 -crf 26 -pix_fmt yuv420p -movflags +faststart out.mp4
+     cam   — де у кадрі вебка [x, y, ширина, висота] частками кадру; null, якщо її немає
+     focus — центр вертикального кадру по ширині, 0…1
+     sub   — два рядки субтитрів
+     Записи з live: false видно лише за посиланням ?video=назва. Показувати на сайті тільки те, на що є дозвіл. */
+  var RECORDS = {
+    /* проба: матч CS2, автор FoxxieDoxxie, CC0, https://archive.org/details/counter-strike-2-chelsea-vs-rb-leipzig-cs-2-fps-espsoirts-tournament-1 */
+    cs: { src: 'clips/cs-test.mp4', cam: null, focus: .62, sub: ['КРІЗЬ ДИМ', 'ВІН ЦЕ ЗРОБИВ?!'], live: false }
+  };
+  var ask = new URLSearchParams(location.search).get('video'), REC = null, VID = null;
+  Object.keys(RECORDS).forEach(function (k) { if (k === ask || (!ask && RECORDS[k].live)) REC = RECORDS[k]; });
+  if (REC) {
+    var v0 = document.createElement('video');
+    v0.muted = true; v0.playsInline = true; v0.loop = true; v0.preload = 'auto'; v0.src = REC.src;
+    /* поки відео не готове або не відкрилося, лишається намальована гра */
+    v0.addEventListener('loadeddata', function () { VID = v0; if (reduce) { v0.addEventListener('seeked', still); v0.currentTime = v0.duration * .8; } });
+    v0.load();
+  }
+  /* k — місце в записі 0…1; run — грати самостійно */
+  function seekVideo(k, run) {
+    if (reduce) return;
+    if (run) { if (VID.paused) VID.play().catch(function () {}); return; }
+    if (!VID.paused) VID.pause();
+    var at = k * Math.max(0, VID.duration - .05);
+    if (!VID.seeking && Math.abs(VID.currentTime - at) > .02) VID.currentTime = at;
+  }
+
   var VIOLET = '#7C3AED', PURPLE = '#A855F7', LILAC = '#C084FC', CYAN = '#22E1FF', VOLT = '#C6FF3D', RED = '#FF3B5C', VOID = '#07040F';
   var DISP = '"Dela Gothic One", "Arial Black", sans-serif', TXT = 'Manrope, Arial, sans-serif', MONO = '"JetBrains Mono", monospace';
 
@@ -90,6 +119,7 @@
   /* T — перебіг клатчу 0…1, a — секунди для дрібного руху */
   function drawGame(T, a) {
     var g = G, i;
+    if (VID) { g.drawImage(VID, 0, 0, GW, GH); return; }
     var shake = 0;
     FOES.forEach(function (f) { var d = T - f[3]; if (d > 0 && d < .07) shake = (1 - d / .07); });
     g.save();
@@ -168,19 +198,24 @@
   }
   function drawClip(k, sub, hype, a) { /* k — наскільки зібрано верх із вебкою */
     C.save();
-    var camH = CH * .32 * k;
+    var camH = VID && !REC.cam ? 0 : CH * .32 * k, fx = clamp(VID ? REC.focus : .5, .16, .84) * GW;
     /* геймплей займає все, що лишила вебка */
     var gh = CH - camH, sw = CROP, sh = GH * gh / CH;
-    C.drawImage(game, (GW - sw) / 2, (GH - sh) * .35, sw, sh, 0, camH, CW, gh);
-    if (k > .01) {
-      C.save(); C.beginPath(); C.rect(0, 0, CW, camH); C.clip(); drawCam(C, -8, -8, CW + 16, CH * .32 + 12, hype, a); C.restore();
+    C.drawImage(game, fx - sw / 2, (GH - sh) * .35, sw, sh, 0, camH, CW, gh);
+    if (camH > 1) {
+      C.save(); C.beginPath(); C.rect(0, 0, CW, camH); C.clip();
+      if (VID) { /* вебка з запису: заповнити верх без викривлення */
+        var q0 = REC.cam, qw = q0[2] * GW, qh = q0[3] * GH, z0 = Math.max(CW / qw, CH * .32 / qh);
+        C.drawImage(game, q0[0] * GW + (qw - CW / z0) / 2, q0[1] * GH + (qh - CH * .32 / z0) / 2, CW / z0, CH * .32 / z0, 0, 0, CW, CH * .32);
+      } else drawCam(C, -8, -8, CW + 16, CH * .32 + 12, hype, a); C.restore();
       C.fillStyle = VOLT; C.fillRect(0, camH - 3, CW, 6);
     }
     var sd = C.createLinearGradient(0, CH * .72, 0, CH); sd.addColorStop(0, 'rgba(7,4,15,0)'); sd.addColorStop(1, 'rgba(7,4,15,.85)');
     C.globalAlpha = k; C.fillStyle = sd; C.fillRect(0, CH * .72, CW, CH * .28); C.globalAlpha = 1;
     /* субтитри вискакують по слову */
     C.textAlign = 'center'; C.textBaseline = 'middle'; C.lineJoin = 'round';
-    [['ВІН', 0], ['ЦЕ ЗРОБИВ?!', .4]].forEach(function (w, i) {
+    var words = VID && REC.sub || ['ВІН', 'ЦЕ ЗРОБИВ?!'];
+    [[words[0], 0], [words[1], .4]].forEach(function (w, i) {
       var q = clamp((sub - w[1]) / .3); if (!q) return;
       var s = 1 + (1 - out(q)) * .7;
       C.save(); C.translate(CW / 2, CH * (.53 + i * .085)); C.scale(s, s); C.rotate(-.035); C.globalAlpha = q;
@@ -235,7 +270,7 @@
   }
 
   var CHAT = [['nightowl', '#FF9B9B', 'всім привіт'], ['olya', '#FFD54F', 'що за гра?'], ['krolik', '#81C784', 'я за чаєм'], ['b0bik', '#C39BFF', 'лол'], ['sasha', '#7FC8FF', 'довго ще?'],
-    ['zhenya77', '#FFB74D', '1 HP…'], ['mr_pixel', '#4FC3F7', 'ОДИН Є'], ['nightowl', '#FF9B9B', 'ДВА!!!'], ['dasha.ua', '#C6FF3D', '%, ЯК?!'], ['vova_tv', '#F48FB1', 'КЛІП! КЛІП!'], ['krolik', '#81C784', 'пропустив усе через чай'], ['mr_pixel', '#4FC3F7', 'ріжте це в тікток']];
+    ['zhenya77', '#FFB74D', 'тихо…'], ['mr_pixel', '#4FC3F7', 'ОДИН Є'], ['nightowl', '#FF9B9B', 'ДВА!!!'], ['dasha.ua', '#C6FF3D', '%, ЯК?!'], ['vova_tv', '#F48FB1', 'КЛІП! КЛІП!'], ['krolik', '#81C784', 'пропустив усе через чай'], ['mr_pixel', '#4FC3F7', 'ріжте це в тікток']];
   function chat(x, y, w, n, fs, count, alpha) { /* y — низ останнього рядка */
     if (alpha <= 0) return;
     X.save(); X.globalAlpha = alpha; X.textBaseline = 'alphabetic'; X.textAlign = 'left';
@@ -287,6 +322,7 @@
     /* у фіналі кліп програється по колу */
     loopT = (a % 5) / 5;
     var gT = feeds > .5 && !reduce ? loopT * 1.12 : T;
+    if (VID) { seekVideo(scrub * .45 + T * .55, feeds > .5); if (feeds > .5) loopT = VID.currentTime / VID.duration; }
     drawGame(clamp(gT), a + scrub * 40);
 
     /* світло за плеєром */
@@ -295,7 +331,7 @@
     hl.addColorStop(0, 'rgba(124,58,237,' + (.34 + hype * .16) + ')'); hl.addColorStop(1, 'rgba(124,58,237,0)');
     X.fillStyle = hl; X.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
 
-    var x = L.cx - L.pw / 2, y = L.cy - L.ph / 2, w = L.pw, h = L.ph, cropW = h * 9 / 16, cx0 = L.cx - cropW / 2, r = L.m ? 12 : 18;
+    var x = L.cx - L.pw / 2, y = L.cy - L.ph / 2, w = L.pw, h = L.ph, cropW = h * 9 / 16, cx0 = x + clamp(VID ? REC.focus : .5, .16, .84) * w - cropW / 2, r = L.m ? 12 : 18;
     /* шапка плеєра */
     var chrome = 1 - seg(p, .5, .55);
     if (chrome > 0) {
@@ -310,21 +346,21 @@
       /* дві зайві половини кадру падають */
       [-1, 1].forEach(function (s) {
         X.save(); X.globalAlpha = 1 - apart;
-        var px = s < 0 ? x : cx0 + cropW, pw = (w - cropW) / 2;
+        var px = s < 0 ? x : cx0 + cropW, pw = s < 0 ? cx0 - x : x + w - px;
         X.translate(px + pw / 2 + s * apart * w * .3, y + h / 2 + apart * apart * H * .45); X.rotate(s * apart * .5);
         X.beginPath(); X.rect(-pw / 2 - (s > 0 ? 0 : 2), -h / 2, pw + 2, h); X.clip();
         rr(X, s < 0 ? -pw / 2 : -pw / 2 - r * 2, -h / 2, pw + r * 2, h, r); X.clip();
         X.drawImage(game, (px - x) * sx, 0, pw * sx, GH, -pw / 2, -h / 2, pw, h);
         X.fillStyle = 'rgba(7,4,15,' + laser * .45 + ')'; X.fillRect(-pw / 2, -h / 2, pw, h);
-        if (s < 0) drawCam(X, -pw / 2 + w * .02, h / 2 - w * .16, w * .19, w * .14, hype, a);
+        if (s < 0 && !VID) drawCam(X, -pw / 2 + w * .02, h / 2 - w * .16, w * .19, w * .14, hype, a);
         X.restore();
       });
-      if (!L.m) { X.save(); X.globalAlpha = 1 - laser; var cg = X.createLinearGradient(x + w * .66, 0, x + w * .78, 0); cg.addColorStop(0, 'rgba(7,4,15,0)'); cg.addColorStop(1, 'rgba(7,4,15,.62)'); X.fillStyle = cg; rr(X, x + w * .5, y + h * .5, w * .5, h * .5, r); X.fill(); X.restore(); }
+      if (!L.m) { X.save(); X.globalAlpha = 1 - laser; var gx = x + w, gy = y + h, cg = X.createRadialGradient(gx, gy, 0, gx, gy, w * .42); cg.addColorStop(0, 'rgba(7,4,15,.8)'); cg.addColorStop(.55, 'rgba(7,4,15,.55)'); cg.addColorStop(1, 'rgba(7,4,15,0)'); X.fillStyle = cg; rr(X, x, y, w, h, r); X.fill(); X.restore(); }
       if (!L.m) chat(x + w * .735, y + h - 16, w * .25, 6, Math.max(12, w * .0165), scrub * 5 + T * 6.9, 1 - laser);
     }
     if (apart <= 0) {
-      X.drawImage(game, (GW - CROP) / 2, 0, CROP, GH, cx0 - .5, y, cropW + 1, h);
-      if (T >= .74) { /* «серія» над кадром */
+      X.drawImage(game, (cx0 - x) * sx, 0, CROP, GH, cx0 - .5, y, cropW + 1, h);
+      if (T >= .74 && !VID) { /* «серія» над кадром */
         var bq = clamp((T - .74) / .12); X.save(); X.globalAlpha = bq * (1 - laser); X.translate(L.cx, y + h * .3); var bs = 1 + (1 - out(bq)) * 1.2; X.scale(bs, bs);
         X.font = '400 ' + w * .06 + 'px ' + DISP; X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.lineWidth = w * .012; X.strokeStyle = VOID; X.strokeText('1 ПРОТИ 3', 0, 0); X.fillStyle = VOLT; X.fillText('1 ПРОТИ 3', 0, 0); X.restore();
       }
@@ -342,7 +378,7 @@
         card(L.cx - dx * feeds, cyy + L.ch * .03 * feeds, sideW, -.07 * feeds, feeds, 0, 1);
         card(L.cx + dx * feeds, cyy + L.ch * .03 * feeds, sideW, .07 * feeds, feeds, 2, 1);
       }
-      card(L.cx, cyy, cw, 0, feeds, 1, 1);
+      card(mix(cx0 + cropW / 2, L.cx, apart), cyy, cw, 0, feeds, 1, 1);
     }
     if (L.m) { /* рядків стільки, скільки влазить до шкали часу */
       var rows = Math.max(0, Math.min(5, Math.floor((H - 122 - (y + h)) / 24)));
