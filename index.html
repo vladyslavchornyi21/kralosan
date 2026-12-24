@@ -10,13 +10,15 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="kralosan.tv — твій стрім у кожній стрічці">
 <meta property="og:description" content="Команда нарізчиків для стрімерів: кліпи 9:16 із субтитрами щодня в TikTok, Reels і Shorts.">
-<meta property="og:image" content="img/og.png">
+<meta property="og:image" content="https://vladyslavchornyi21.github.io/kralosan/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=18">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -39,23 +41,19 @@
     <span>KRALOSAN<b>.tv</b></span>
   </a>
   <nav class="nav" aria-label="Основна навігація">
-    <a href="#how">Як працює</a>
+    <a href="#live">Як працює</a>
+    <a href="#clips" data-clips-link hidden>Кліпи</a>
     <a href="#packs">Пакет</a>
-    <a href="#crew">Нарізчики</a>
     <a href="#faq">FAQ</a>
   </nav>
-  <a class="acc-btn" href="account.html" aria-label="Особистий кабінет" title="Особистий кабінет">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-  </a>
   <a class="btn btn-sm btn-neon hdr-cta" href="#start">Залишити заявку</a>
   <button class="burger" aria-label="Меню" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
 </header>
 <nav class="mnav" id="mnav" aria-label="Мобільна навігація" hidden>
-  <a href="#how">Як працює</a>
+  <a href="#live">Як працює</a>
+  <a href="#clips" data-clips-link hidden>Кліпи</a>
   <a href="#packs">Пакет</a>
-  <a href="#crew">Нарізчики</a>
   <a href="#faq">FAQ</a>
-  <a href="account.html">Особистий кабінет</a>
   <a class="btn btn-neon" href="#start">Залишити заявку</a>
 </nav>
 
@@ -66,16 +64,22 @@
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="hero-fallback" aria-hidden="true"></div>
   <div class="hero-in">
-    <p class="kicker"><span class="live-dot"></span> Нарізки для стрімерів · TikTok · Reels · Shorts</p>
     <h1 id="hero-t" class="h-hero">
       <span class="line">Твій стрім.</span>
       <span class="line">У кожній <em class="neon-txt">стрічці.</em></span>
     </h1>
-    <p class="lead">Ти стрімиш — команда нарізчиків ловить найкращі моменти, монтує вертикальні кліпи з субтитрами й щодня публікує їх туди, де тебе ще не знають.</p>
+    <p class="lead">Команда нарізчиків ловить найкращі моменти, робить із них вертикальні кліпи й щодня публікує в TikTok, Reels і Shorts.</p>
     <div class="hero-stage" aria-hidden="true"></div>
     <div class="hero-cta">
+      <form class="nick" id="nickForm" autocomplete="off">
+        <label for="nickIn">Побач свій канал на екрані</label>
+        <div class="nick-row">
+          <span aria-hidden="true">@</span>
+          <input id="nickIn" name="nick" maxlength="20" placeholder="твій нік" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+          <button class="btn" type="submit">Показати</button>
+        </div>
+      </form>
       <a class="btn btn-neon btn-lg magnetic" href="#start">Залишити заявку <span aria-hidden="true">→</span></a>
-      <a class="btn btn-ghost btn-lg" href="#how">Як це працює</a>
       <p class="hero-plats">
         <span class="hp-lbl">Підтримуємо стріми з</span>
         <span class="hp hp-tw" data-plat="twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 3.5 6.5V19h4.5v2.5h2.5L13 19h3.5l4.5-4.5V3H5zm14 10.5L16.5 16H12l-2.5 2.5V16H6V5h13v8.5zM14 7.5h2v5h-2zm-4.5 0h2v5h-2z"/></svg>Twitch</span>
@@ -89,95 +93,46 @@
       <li><b>0 зусиль</b><span>з твого боку після старту</span></li>
     </ul>
   </div>
-  <a class="scroll-cue" href="#how" aria-label="Гортати далі"><span></span></a>
+  <a class="scroll-cue" href="#live" aria-label="Гортати далі"><span></span></a>
 </section>
 
-<!-- ═══════════ TICKER ═══════════ -->
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <span>ХАЙЛАЙТИ</span><i>✦</i><span>КЛАТЧІ</span><i>✦</i><span>РЕАКЦІЇ</span><i>✦</i><span>МЕМИ</span><i>✦</i><span>ФЕЙЛИ</span><i>✦</i><span>ДОНАТИ</span><i>✦</i><span>ІРЛ-МОМЕНТИ</span><i>✦</i><span>ХОТТЕЙКИ</span><i>✦</i>
-    <span>ХАЙЛАЙТИ</span><i>✦</i><span>КЛАТЧІ</span><i>✦</i><span>РЕАКЦІЇ</span><i>✦</i><span>МЕМИ</span><i>✦</i><span>ФЕЙЛИ</span><i>✦</i><span>ДОНАТИ</span><i>✦</i><span>ІРЛ-МОМЕНТИ</span><i>✦</i><span>ХОТТЕЙКИ</span><i>✦</i>
-  </div>
-</div>
-
-<!-- ═══════════ PROBLEM ═══════════ -->
-<section class="sec problem" aria-labelledby="pr-t">
-  <div class="wrap">
-    <p class="eyebrow">// проблема</p>
-    <h2 id="pr-t" class="h2 reveal">Найкращі моменти твого стріму <span class="strike">живуть</span> вмирають у записі.</h2>
-    <div class="pr-grid swipe" aria-label="Проблеми — гортай убік">
-      <article class="pr-card reveal">
-        <span class="pr-num">01</span>
-        <h3>Стрім — це 4 години</h3>
-        <p>Новий глядач не дивиться 4 години. Він гортає стрічку й дає тобі 2 секунди.</p>
-      </article>
-      <article class="pr-card reveal">
-        <span class="pr-num">02</span>
-        <h3>Монтаж з'їдає стріми</h3>
-        <p>Час на нарізку — це час, коли ти не в ефірі, не з чатом і не відпочиваєш.</p>
-      </article>
-      <article class="pr-card reveal">
-        <span class="pr-num">03</span>
-        <h3>Алгоритми люблять регулярність</h3>
-        <p>Один кліп на тиждень губиться. Щоденні публікації на трьох платформах — працюють.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════ HOW (sticky scroll story) ═══════════ -->
-<section class="sec how" id="how" aria-labelledby="how-t">
-  <div class="wrap">
-    <p class="eyebrow">// як це працює</p>
-    <h2 id="how-t" class="h2 reveal">Від ефіру до стрічки — <span class="neon-txt">за добу.</span></h2>
-  </div>
-  <div class="wrap how-grid">
-    <div class="how-sticky" aria-hidden="true">
-      <div class="phone">
-        <div class="phone-notch"></div>
-        <div class="phone-screen" data-step="1">
-          <div class="ps ps-1"><div class="ps-live">LIVE</div><div class="ps-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ps-cap">Стрім іде. Ти граєш.</div></div>
-          <div class="ps ps-2"><div class="ps-timeline"><span style="left:12%"></span><span style="left:38%"></span><span style="left:61%"></span><span style="left:84%"></span></div><div class="ps-cap">Нарізчики ставлять мітки на моментах.</div></div>
-          <div class="ps ps-3"><div class="ps-crop"><div class="ps-frame"></div></div><div class="ps-sub">ВІН ЦЕ ЗРОБИВ?!</div><div class="ps-cap">Кадр 9:16, хук, субтитри.</div></div>
-          <div class="ps ps-4"><div class="ps-plats"><span class="pl-tt">TikTok</span><span class="pl-ig">Reels</span><span class="pl-yt">Shorts</span></div><div class="ps-cap">Публікація у найкращий час.</div></div>
-          <div class="ps ps-5"><div class="ps-bars"><i style="--h:30%"></i><i style="--h:45%"></i><i style="--h:40%"></i><i style="--h:62%"></i><i style="--h:70%"></i><i style="--h:88%"></i></div><div class="ps-cap">Звіт: що зайшло — масштабуємо.</div></div>
-        </div>
-      </div>
-    </div>
-    <ol class="how-steps swipe" aria-label="Кроки — гортай убік">
-      <li class="how-step" data-step="1">
-        <span class="hs-n">01</span>
-        <h3>Ти просто стрімиш</h3>
-        <p>Twitch, YouTube чи Kick — даєш посилання на канал і доступи до соцмереж. Більше від тебе нічого не треба.</p>
+<!-- ═══════════ ЕФІР → КЛІПИ (сцену малює js/live.js, рухає скрол) ═══════════ -->
+<section class="live" id="live" aria-labelledby="live-t">
+  <h2 id="live-t" class="sr">Від ефіру до стрічки за добу</h2>
+  <div class="live-pin">
+    <canvas id="liveCv" aria-hidden="true"></canvas>
+    <ol class="live-caps">
+      <li class="on">
+        <h3>Стрім триває 4 години</h3>
+        <p>Новий глядач дає тобі 2 секунди. Мотай ефір далі: знайдемо, що йому показати.</p>
       </li>
-      <li class="how-step" data-step="2">
-        <span class="hs-n">02</span>
-        <h3>Нарізчики ловлять моменти</h3>
-        <p>Закріплена за тобою команда переглядає запис і відмічає клатчі, реакції, жарти й емоції, які чіпляють з першої секунди.</p>
+      <li>
+        <h3>Ось він, <span class="neon-txt">момент</span></h3>
+        <p>Нарізчик дивиться запис і ловить клатч, реакцію чи жарт, заради яких зупиняють гортання.</p>
       </li>
-      <li class="how-step" data-step="3">
-        <span class="hs-n">03</span>
-        <h3>Монтаж під вертикаль</h3>
-        <p>Кадр 9:16 з вебкою і геймплеєм, динамічні субтитри, хук у перші 2 секунди, звук і обкладинка — під кожну платформу окремо.</p>
+      <li>
+        <h3>Ріжемо <span class="neon-txt">під вертикаль</span></h3>
+        <p>Кадр 9:16 з вебкою і геймплеєм, хук у перші 2 секунди, субтитри й звук.</p>
       </li>
-      <li class="how-step" data-step="4">
-        <span class="hs-n">04</span>
-        <h3>Пуш у TikTok, Reels і Shorts</h3>
-        <p>Публікуємо за розкладом, коли твоя аудиторія онлайн. Хештеги, описи й посилання на канал — на кожному кліпі.</p>
-      </li>
-      <li class="how-step" data-step="5">
-        <span class="hs-n">05</span>
-        <h3>Звіт і масштаб</h3>
-        <p>Щотижня бачиш перегляди, підписки й найкращі кліпи. Що спрацювало — робимо більше, що ні — прибираємо.</p>
+      <li>
+        <h3>І ти <span class="neon-txt">в кожній стрічці</span></h3>
+        <p>Публікуємо за розкладом на твоїх сторінках. Щотижня показуємо, які кліпи зайшли, і робимо таких більше.</p>
       </li>
     </ol>
+  </div>
+</section>
+
+<!-- ═══════════ СПРАВЖНІ КЛІПИ (список у js/clips.js; поки він порожній, блок схований) ═══════════ -->
+<section class="sec clips" id="clips" aria-labelledby="cl-t" hidden>
+  <div class="wrap">
+    <h2 id="cl-t" class="h2 reveal">Уже <span class="neon-txt">у стрічках.</span></h2>
+    <ul class="clip-row" id="clipRow"></ul>
   </div>
 </section>
 
 <!-- ═══════════ PACKAGE ═══════════ -->
 <section class="sec packs" id="packs" aria-labelledby="packs-t">
   <div class="wrap">
-    <p class="eyebrow">// пакет</p>
     <h2 id="packs-t" class="h2 reveal">Один пакет. <span class="neon-txt">Під твій канал.</span></h2>
 
     <div class="offer">
@@ -186,7 +141,7 @@
         <header>
           <span class="pack-tag pack-tag-hot">Усе включено</span>
           <h3>Кліпи під ключ</h3>
-          <p class="pack-for">Не треба розбиратися в тарифах. Скільки кліпів, нарізчиків і платформ потрібно саме тобі, визначите разом із менеджером.</p>
+          <p class="pack-for">Скільки кліпів і платформ потрібно саме тобі, визначите разом із менеджером.</p>
         </header>
         <ul class="feat">
           <li><b>Команда нарізчиків</b>, закріплена за твоїм каналом</li>
@@ -200,116 +155,50 @@
       </article>
 
       <ol class="offer-steps" aria-label="Як узгоджуємо пакет">
-        <li class="reveal"><span class="hs-n">01</span><h3>Ти лишаєш заявку</h3><p>Нік, посилання на канал і телефон. Це одна хвилина.</p></li>
+        <li class="reveal"><span class="hs-n">01</span><h3>Ти лишаєш заявку</h3><p>Нік, посилання на канал і телефон.</p></li>
         <li class="reveal"><span class="hs-n">02</span><h3>Менеджер передзвонює</h3><p>Розпитує про стріми й цілі, відповідає на всі питання.</p></li>
         <li class="reveal"><span class="hs-n">03</span><h3>Узгоджуєте пакет і ціну</h3><p>Менеджер каже, що потрібно саме твоєму каналу і скільки це коштує.</p></li>
         <li class="reveal"><span class="hs-n">04</span><h3>Оплата онлайн і старт</h3><p>Отримуєш посилання на оплату, і команда береться за кліпи.</p></li>
       </ol>
     </div>
-  </div>
-</section>
 
-<!-- ═══════════ CREW ═══════════ -->
-<section class="sec crew" id="crew" aria-labelledby="c-t">
-  <div class="wrap">
-    <p class="eyebrow">// нарізчики</p>
-    <h2 id="c-t" class="h2 reveal">Команда, яка дивиться твої стріми <span class="neon-txt">уважніше за чат.</span></h2>
-    <div class="crew-grid swipe" aria-label="Нарізчики — гортай убік">
-      <article class="crew-card reveal" style="--c:#C084FC">
-        <div class="crew-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div>
-        <h3>Мисливець за хайлайтами</h3>
-        <p>Переглядає ефір і знаходить 30 секунд, заради яких варто зупинити гортання.</p>
-        <ul class="tags"><li>клатчі</li><li>реакції</li><li>емоції</li></ul>
-      </article>
-      <article class="crew-card reveal" style="--c:#9D5CFF">
-        <div class="crew-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg></div>
-        <h3>Вертикальний монтажер</h3>
-        <p>Перебудовує кадр під 9:16, ріже паузи, додає звук, зум і темп, який тримає до кінця.</p>
-        <ul class="tags"><li>9:16</li><li>темп</li><li>звук</li></ul>
-      </article>
-      <article class="crew-card reveal" style="--c:#22E1FF">
-        <div class="crew-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg></div>
-        <h3>Майстер хуків і субтитрів</h3>
-        <p>Пише перший рядок, через який досматривають, і субтитри, які читаються без звуку.</p>
-        <ul class="tags"><li>хуки</li><li>субтитри</li><li>тексти</li></ul>
-      </article>
-      <article class="crew-card reveal" style="--c:#C6FF3D">
-        <div class="crew-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
-        <h3>Аналітик і постинг</h3>
-        <p>Публікує у пікові години, стежить за цифрами й каже, яких моментів треба більше.</p>
-        <ul class="tags"><li>розклад</li><li>звіти</li><li>тести</li></ul>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════ PROMISES ═══════════ -->
-<section class="sec promise" aria-labelledby="p-t">
-  <div class="wrap promise-in reveal">
-    <h2 id="p-t" class="h2">Чесні правила.</h2>
-    <ul class="promise-list">
-      <li><b>Ти погоджуєш стиль.</b> Перші кліпи — на затвердження, далі працюємо за твоїми правилами.</li>
-      <li><b>Акаунти — твої.</b> Кліпи йдуть на твої сторінки, а всі доступи можна забрати будь-коли.</li>
-      <li><b>Без накруток.</b> Тільки живий контент і органічне охоплення.</li>
+    <ul class="rules reveal" aria-label="Чесні правила">
+      <li><b>Ти погоджуєш стиль.</b> Кожен кліп або лише перші, як зручніше.</li>
+      <li><b>Акаунти твої.</b> Доступи можна забрати будь-коли.</li>
+      <li><b>Без накруток.</b> Тільки органічне охоплення.</li>
       <li><b>Скасування в один клік.</b> Без контрактів на рік і штрафів.</li>
     </ul>
   </div>
 </section>
 
-<!-- ═══════════ FAQ ═══════════ -->
-<section class="sec faq" id="faq" aria-labelledby="f-t">
-  <div class="wrap faq-in">
-    <div>
-      <p class="eyebrow">// faq</p>
-      <h2 id="f-t" class="h2 reveal">Питання, які ставлять <span class="neon-txt">усі.</span></h2>
-    </div>
-    <div class="faq-list">
-      <details>
-        <summary>З якими платформами стрімів ви працюєте?</summary>
-        <p>Twitch, YouTube, Kick і будь-які інші, де є запис ефіру. Нам потрібне лише посилання на канал або VOD.</p>
-      </details>
-      <details>
-        <summary>Як швидко з'являться перші кліпи?</summary>
-        <p>Перші кліпи — протягом 24 годин після першого стріму, який ми отримали. Далі — за погодженим розкладом.</p>
-      </details>
-      <details>
-        <summary>Чи можна погоджувати кліпи перед публікацією?</summary>
-        <p>Так. Можна погоджувати кожен кліп або лише перші, а далі довірити команді — як зручніше.</p>
-      </details>
-      <details>
-        <summary>Хто володіє кліпами й акаунтами?</summary>
-        <p>Ти. Кліпи публікуються на твоїх сторінках, файли можна завантажити, доступи — відкликати будь-коли.</p>
-      </details>
-      <details>
-        <summary>Чи гарантуєте ви перегляди?</summary>
-        <p>Ми гарантуємо кількість і якість кліпів та регулярність публікацій. Перегляди залежать від контенту й алгоритмів, тому чесно не обіцяємо конкретних цифр — але щотижня показуємо, що працює, і підсилюємо це.</p>
-      </details>
-      <details>
-        <summary>Скільки це коштує?</summary>
-        <p>Залежить від того, скільки кліпів і платформ потрібно. Залиш заявку: менеджер передзвонить, розпитає про канал і назве точну ціну. Сама розмова нічого не коштує.</p>
-      </details>
-      <details>
-        <summary>Як відбувається оплата?</summary>
-        <p>Онлайн, за посиланням від менеджера, після того як ви узгодили пакет і суму.</p>
-      </details>
-      <details>
-        <summary>Можна змінити пакет посеред місяця?</summary>
-        <p>Так. Напиши своєму менеджеру, і він перерахує пакет під нову кількість кліпів чи платформ.</p>
-      </details>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════ START / FORM ═══════════ -->
-<section class="sec start" id="start" aria-labelledby="s-t">
+<!-- ═══════════ FAQ + ЗАЯВКА ═══════════ -->
+<section class="sec start" aria-labelledby="s-t">
   <div class="wrap start-in">
     <div class="start-copy">
-      <p class="eyebrow">// запуск</p>
       <h2 id="s-t" class="h-big reveal">Наступний стрім<br><span class="neon-txt">вже стане кліпами.</span></h2>
-      <p class="lead">Залиш заявку. Менеджер передзвонить, відповість на питання, підбере пакет і запустить команду.</p>
-    </div>
-    <div class="start-act reveal">
+      <p class="lead">Менеджер передзвонить, відповість на питання й підбере пакет.</p>
       <a class="btn btn-neon btn-lg magnetic" href="#start">Залишити заявку <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="faq" id="faq">
+      <h3 class="sr">Часті питання</h3>
+      <div class="faq-list">
+        <details>
+          <summary>З якими платформами стрімів ви працюєте?</summary>
+          <p>Twitch, YouTube, Kick і будь-які інші, де є запис ефіру.</p>
+        </details>
+        <details>
+          <summary>Що потрібно від мене?</summary>
+          <p>Посилання на канал і доступи до соцмереж, де виходитимуть кліпи. Далі ти просто стрімиш.</p>
+        </details>
+        <details>
+          <summary>Чи гарантуєте ви перегляди?</summary>
+          <p>Ні. Гарантуємо кількість і якість кліпів та регулярність публікацій. Перегляди залежать від контенту й алгоритмів.</p>
+        </details>
+        <details>
+          <summary>Можна змінити пакет посеред місяця?</summary>
+          <p>Так. Напиши своєму менеджеру, і він перерахує пакет під нову кількість кліпів чи платформ.</p>
+        </details>
+      </div>
     </div>
   </div>
 </section>
@@ -326,25 +215,9 @@
     <button class="ld-x" type="button" aria-label="Закрити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <form class="lead-form" id="leadForm" novalidate>
-    <div class="lf-row">
-      <label class="lf"><span>Нік стрімера</span><input name="nick" required autocomplete="nickname" placeholder="наприклад, voltage_tv"></label>
-      <label class="lf"><span>Де стрімиш</span>
-        <select name="platform">
-          <option>Twitch</option><option>YouTube</option><option>Kick</option><option>Інше</option>
-        </select>
-      </label>
-    </div>
-    <label class="lf"><span>Посилання на канал</span><input name="url" type="url" required placeholder="https://twitch.tv/..."></label>
-    <div class="lf-row">
-      <label class="lf"><span>Телефон</span><input name="phone" type="tel" required autocomplete="tel" placeholder="+380 67 123 45 67"></label>
-      <label class="lf"><span>Коли зручно говорити</span>
-        <select name="call_time">
-          <option>Будь-коли</option><option>Зранку</option><option>Вдень</option><option>Увечері</option>
-        </select>
-      </label>
-    </div>
-    <label class="lf"><span>Telegram (необов'язково)</span><input name="telegram" placeholder="@username"></label>
-    <label class="lf"><span>Що важливо знати менеджеру (необов'язково)</span><textarea name="comment" rows="3" placeholder="Скільки стрімиш, чого хочеш від кліпів, які є питання"></textarea></label>
+    <label class="lf"><span>Нік стрімера</span><input name="nick" required autocomplete="nickname" placeholder="наприклад, voltage_tv"></label>
+    <label class="lf"><span>Посилання на канал</span><input name="url" type="text" inputmode="url" autocapitalize="none" spellcheck="false" required placeholder="twitch.tv/..."></label>
+    <label class="lf"><span>Телефон</span><input name="phone" type="tel" required autocomplete="tel" placeholder="+380 67 123 45 67"></label>
     <p class="lf-err" role="alert" hidden></p>
     <button class="btn btn-neon btn-lg btn-block magnetic" type="submit">Чекаю на дзвінок <span aria-hidden="true">⚡</span></button>
     <p class="lf-ok" role="status" hidden></p>
@@ -363,7 +236,9 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" defer></script>
-<script src="js/hero3d.js?v=17" defer></script>
-<script src="js/main.js?v=17" defer></script>
+<script src="js/hero3d.js?v=18" defer></script>
+<script src="js/live.js?v=18" defer></script>
+<script src="js/clips.js?v=18" defer></script>
+<script src="js/main.js?v=18" defer></script>
 </body>
 </html>
