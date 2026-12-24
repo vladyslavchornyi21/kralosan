@@ -31,8 +31,10 @@
     var c = document.createElement('canvas');
     c.width = w * s; c.height = h * s;
     var g = c.getContext('2d'); g.scale(s, s);
-    draw(g, w, h);
+    var paint = function () { g.save(); g.clearRect(0, 0, w, h); draw(g, w, h); g.restore(); };
+    paint();
     var t = new THREE.CanvasTexture(c);
+    t.repaint = function () { paint(); t.needsUpdate = true; };
     if ('encoding' in t) t.encoding = THREE.sRGBEncoding;
     t.anisotropy = MAX_ANISO;
     return t;
@@ -41,6 +43,8 @@
     g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
+
+  var NICK = 'voltage_tv'; /* відвідувач може вписати свій */
 
   var palettes = [
     ['#7C3AED', '#9D5CFF'], ['#22E1FF', '#7C3AED'], ['#A855F7', '#C6FF3D'],
@@ -81,9 +85,9 @@
       g.font = '800 18px Manrope, Arial, sans-serif'; g.textAlign = 'left';
       rr(g, 20, 20, g.measureText(pl[0]).width + 26, 32, 16); g.fillStyle = 'rgba(0,0,0,.5)'; g.fill();
       g.fillStyle = pl[1]; g.fillText(pl[0], 33, 42);
-      /* лайки */
-      g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 20px Manrope, Arial, sans-serif';
-      g.fillText('♥ ' + (12 + i * 7) + 'K', w - 22, h - 52);
+      /* чий кліп */
+      g.fillStyle = '#fff'; g.font = '800 22px Manrope, Arial, sans-serif';
+      g.fillText('@' + NICK, 22, h - 52, w - 44);
       g.restore();
       rr(g, 2, 2, w - 4, h - 4, 32); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.35)'; g.stroke();
     });
@@ -101,8 +105,8 @@
   var ORDER = Object.keys(PLATFORMS);
   var chatLines = [
     ['nightowl', '#FF6B6B', 'КЛАТЧ!!! 🔥'], ['mr_pixel', '#4FC3F7', 'ріжте це в тікток'], ['dasha.ua', '#C6FF3D', 'ахахах чат зламався'],
-    ['zhenya77', '#FFB74D', 'GG WP'], ['b0bik', '#BA68C8', 'це легенда'], ['krolik', '#81C784', '1 hp і виграв 😱'],
-    ['vova_tv', '#F06292', 'кліп! кліп! кліп!'], ['sasha', '#64B5F6', '+1000 соціал кредит'], ['olya', '#FFD54F', 'як він це зробив']
+    ['zhenya77', '#FFB74D', 'GG WP'], ['b0bik', '#BA68C8', '% легенда'], ['krolik', '#81C784', '1 hp і виграв 😱'],
+    ['vova_tv', '#F06292', 'кліп! кліп! кліп!'], ['sasha', '#64B5F6', '+1000 соціал кредит'], ['olya', '#FFD54F', '% як?!']
   ];
   function streamTexture(kind) {
     var P = PLATFORMS[kind];
@@ -160,7 +164,7 @@
       g.fillStyle = P.chrome; g.fillRect(0, iy, vw, h - iy);
       g.fillStyle = P.accent; g.beginPath(); g.arc(46, iy + 56, 30, 0, 7); g.fill();
       g.fillStyle = '#C6FF3D'; g.beginPath(); g.arc(46, iy + 56, 24, 0, 7); g.fill();
-      g.fillStyle = '#fff'; g.font = F(900, 22); g.fillText('voltage_tv', 90, iy + 46);
+      g.fillStyle = '#fff'; g.font = F(900, 22); g.fillText(NICK, 90, iy + 46, vw - 330);
       g.fillStyle = 'rgba(255,255,255,.7)'; g.font = F(600, 16); g.fillText(P.title, 90, iy + 72);
       g.font = F(700, 13); var tw = g.measureText(P.cat).width;
       rr(g, 90, iy + 84, tw + 18, 22, 11); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill();
@@ -179,7 +183,7 @@
         var L = chatLines[(c + P.chat) % chatLines.length], ly2 = 136 + c * 40;
         g.fillStyle = L[1]; g.fillText(L[0] + ':', chx + 16, ly2);
         var nx = chx + 22 + g.measureText(L[0] + ':').width;
-        g.fillStyle = 'rgba(255,255,255,.88)'; g.font = F(600, 15); g.fillText(L[2], nx, ly2);
+        g.fillStyle = 'rgba(255,255,255,.88)'; g.font = F(600, 15); g.fillText(L[2].replace('%', NICK), nx, ly2, w - nx - 10);
         g.font = F(700, 15);
       }
       rr(g, chx + 12, h - 52, chw - 92, 38, 8); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill();
@@ -307,7 +311,7 @@
       var mobile = W < 900;
       camera.fov = mobile ? 52 : 38;
       var wide = W / H;
-      layoutX = mobile ? 0 : Math.min(5.4, 2.75 * wide);
+      layoutX = mobile ? 0 : Math.min(5.6, 2.62 * wide);
       root.position.set(layoutX, mobile ? -3.2 : -.2, mobile ? -5 : 0);
       root.scale.setScalar(mobile ? .9 : .78);
     }
@@ -346,7 +350,7 @@
   var axis = new THREE.Vector3(), q = new THREE.Quaternion(), e3 = new THREE.Euler();
   function placeClip(m, t) {
     var u = m.userData;
-    var a = u.a + t * u.sp;
+    var a = u.a + t * u.sp + spin * (u.sp < 0 ? -1 : 1);
     var x = Math.cos(a) * u.r, z = Math.sin(a) * u.r;
     e3.set(u.tilt[0], u.tilt[1], 0);
     var v = new THREE.Vector3(x, Math.sin(t * .8 + u.bob) * .12, z).applyEuler(e3);
@@ -354,10 +358,24 @@
     /* виліт з екрана стріму */
     m.position.set(v.x * intro, v.y * intro, v.z * intro);
     m.scale.setScalar(Math.max(.001, intro));
-    m.lookAt(camera.position.x - root.position.x, m.position.y * .3, camera.position.z - root.position.z);
+    /* на телефоні камера близько: дивимось далі за неї, щоб кліпи не ставали ребром */
+    m.lookAt(camera.position.x - root.position.x, m.position.y * .3, (camera.position.z - root.position.z) * (stageMode ? 3 : 1));
     m.rotateZ(Math.sin(t * .6 + u.bob) * .08);
-    m.material.opacity = .25 + .75 * Math.max(0, (z + u.r) / (2 * u.r));
+    var op = .25 + .75 * Math.max(0, (z + u.r) / (2 * u.r));
+    /* ліворуч від екрана стоїть текст: кліпи там згасають, щоб його не перекривати */
+    if (!stageMode) op *= Math.min(1, Math.max(0, (m.position.x + 4.1) / 1.2));
+    m.material.opacity = op;
   }
+
+  /* новий нік: перемалювати екран і кліпи та крутнути їх по орбітах */
+  var spin = 0, boost = 0;
+  document.addEventListener('kralosan:nick', function (e) {
+    NICK = e.detail || 'voltage_tv';
+    clips.forEach(function (m) { m.material.map.repaint(); });
+    ORDER.forEach(function (k) { streamTexs[k].repaint(); });
+    if (reduce && !raf) raf = requestAnimationFrame(loop);
+  });
+  document.addEventListener('kralosan:burst', function () { if (!reduce) boost = 5; });
 
   var curPlat = 'twitch';
   function setPlatform(kind) {
@@ -376,6 +394,7 @@
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     if (reduce) t = 6; /* статичний кадр */
 
+    boost *= Math.exp(-dt * 1.6); spin += boost * dt;
     tx += (mx - tx) * Math.min(1, dt * 3);
     ty += (my - ty) * Math.min(1, dt * 3);
 
@@ -408,13 +427,8 @@
     var done = false;
     document.fonts.ready.then(function () {
       if (done) return; done = true;
-      clips.forEach(function (m, i) { m.material.map.dispose(); m.material.map = clipTexture(i); });
-      ORDER.forEach(function (k) {
-        streamTexs[k].dispose(); streamTexs[k] = streamTexture(k);
-        badgeTexs[k].dispose(); badgeTexs[k] = badgeTexture(k);
-      });
-      badge.material.map = badgeTexs[curPlat];
-      screen.material.map = streamTexs[curPlat];
+      clips.forEach(function (m) { m.material.map.repaint(); });
+      ORDER.forEach(function (k) { streamTexs[k].repaint(); badgeTexs[k].repaint(); });
       go();
     });
     setTimeout(function () { if (!done) { done = true; go(); } }, 1200);
