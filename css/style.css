@@ -273,9 +273,11 @@ main{overflow-x:clip}
 
 /* ═════ ЕФІР → КЛІПИ ═════ */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.live{position:relative;height:480vh}
-.live-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--void)}
+.live{position:relative;scroll-margin-top:-96px}
+.live-pin{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--void)}
 #liveCv{position:absolute;inset:0;width:100%;height:100%}
+.live-play{position:absolute;inset:0;z-index:1;width:100%;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.live-play:focus-visible{outline-offset:-6px}
 .live-caps li{position:absolute;left:max(var(--gut),calc(50vw - 620px + var(--gut)));top:40%;width:min(32vw,430px);transform:translateY(calc(-50% + 24px));opacity:0;
   transition:opacity .35s var(--ease),transform .5s var(--ease)}
 .live-caps li.on{opacity:1;transform:translateY(-50%)}
@@ -283,7 +285,6 @@ main{overflow-x:clip}
 .live-caps h3{font:400 clamp(30px,3.6vw,54px)/1.05 var(--f-d);letter-spacing:-.01em}
 .live-caps p{margin-top:18px;font-size:clamp(16px,1.3vw,19px);line-height:1.5;color:var(--tx-2);max-width:36ch}
 @media (max-width:900px){
-  .live{height:400vh}
   .live-caps li,.live-caps li.on,.live-caps li.past{left:var(--gut);right:var(--gut);top:92px;width:auto}
   .live-caps li{transform:translateY(16px)}.live-caps li.on{transform:none}.live-caps li.past{transform:translateY(-16px)}
   .live-caps h3{font-size:clamp(27px,8vw,44px)}
@@ -315,8 +316,8 @@ main{overflow-x:clip}
 
 /* ── менше руху ── */
 @media (prefers-reduced-motion:reduce){
-  .live{height:auto}
-  .live-pin{position:relative;height:auto;padding:100px 0 0}
+  .live-play{display:none}
+  .live-pin{position:relative;height:auto;min-height:0;padding:100px 0 0}
   #liveCv{position:relative;height:70vh}
   .live-caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px;max-width:1240px;margin:0 auto;padding:0 var(--gut)}
   .live-caps li,.live-caps li.on,.live-caps li.past{position:static;width:auto;opacity:1;transform:none}
