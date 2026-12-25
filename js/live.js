@@ -19,7 +19,7 @@
      На сайті грає запис із live: true; решту видно лише за посиланням ?video=назва. Показувати на сайті тільки те, на що є дозвіл. */
   var RECORDS = {
     /* матч CS2, автор FoxxieDoxxie, CC0, https://archive.org/details/counter-strike-2-chelsea-vs-rb-leipzig-cs-2-fps-espsoirts-tournament-1 */
-    cs: { src: 'clips/cs-test.mp4', cam: null, focus: .62, sub: ['КРІЗЬ ДИМ', 'ВІН ЦЕ ЗРОБИВ?!'], live: true,
+    cs: { src: 'clips/cs-test.mp4', cam: null, focus: .62, sub: ['КРІЗЬ ДИМ', 'ВІН ЦЕ ЗРОБИВ?!'], post: ['Фраг крізь дим', '#cs2 #клатч'], live: true,
       title: 'Катаємо до ранку', cat: 'Counter-Strike 2',
       chat: [['nightowl', '#FF9B9B', 'всім привіт'], ['olya', '#FFD54F', 'яка мапа?'], ['krolik', '#81C784', 'я за чаєм'], ['b0bik', '#C39BFF', 'лол'], ['sasha', '#7FC8FF', 'довго ще?'],
         ['zhenya77', '#FFB74D', 'він у димі!'], ['mr_pixel', '#4FC3F7', 'та не видно ж нічого'], ['nightowl', '#FF9B9B', 'КРІЗЬ ДИМ???'], ['dasha.ua', '#C6FF3D', '%, ЯК?!'], ['vova_tv', '#F48FB1', 'КЛІП! КЛІП!'], ['krolik', '#81C784', 'пропустив усе через чай'], ['mr_pixel', '#4FC3F7', 'ріжте це в тікток']] }
@@ -215,7 +215,7 @@
     g.font = '400 ' + size + 'px ' + font; var w = g.measureText(text).width;
     if (w > max) g.font = '400 ' + (size * max / w) + 'px ' + font;
   }
-  function drawClip(k, sub, hype, a) { /* k — наскільки зібрано верх із вебкою */
+  function drawClip(k, sub, hype, a, ui) { /* k — наскільки зібрано верх із вебкою; ui — субтитри відступають від кнопок площадки */
     C.save();
     var camH = VID && !REC.cam ? 0 : CH * .32 * k, fx = clamp(VID ? REC.focus : .5, .16, .84) * GW;
     /* геймплей займає все, що лишила вебка */
@@ -237,7 +237,7 @@
     [[words[0], 0], [words[1], .4]].forEach(function (w, i) {
       var q = clamp((sub - w[1]) / .3); if (!q) return;
       var s = 1 + (1 - out(q)) * .7;
-      C.save(); C.translate(CW / 2, CH * (.53 + i * .085)); C.scale(s, s); C.rotate(-.035); C.globalAlpha = q;
+      C.save(); C.translate(CW * mix(.5, .45, ui), CH * (.53 + i * .085)); C.scale(s * mix(1, .88, ui), s * mix(1, .88, ui)); C.rotate(-.035); C.globalAlpha = q;
       fit(C, w[0], 78, CW * .84, DISP);
       C.lineWidth = 18; C.strokeStyle = VOID; C.strokeText(w[0], 0, 0); C.fillStyle = i ? VOLT : '#fff'; C.fillText(w[0], 0, 0); C.restore();
     });
@@ -275,9 +275,9 @@
     if (reduce) L.fx = W / 2;
     L.vx = L.win.x; L.vy = L.win.y + L.bar; L.cx = L.vx + L.pw / 2; L.cy = L.vy + L.ph / 2;
     /* фінал: висота центрального кліпу */
-    if (reduce) L.ch = H * .8;
-    else if (m) { var top = 232; L.ch = Math.min(H - top - 40, W * .5 * 16 / 9); L.ccy = top + (H - top) * .5 - 8; }
-    else { L.ch = Math.min(H * .68, free * .34 * 16 / 9 * 1.15); L.ccy = H * .52; }
+    if (reduce) L.ch = Math.min(H * .74, W * .58 * 16 / 9);
+    else if (m) { var top = 232; L.ch = Math.min((H - top - 64) / 1.09, W * .58 * 16 / 9); L.ccy = top + (H - top) * .5 - 16; }
+    else { L.ch = Math.min((H - 190) / 1.09, free * .345 * 16 / 9); L.ccy = 96 + (H - 96 - 44) / 2; }
     if (reduce) L.ccy = H * .5;
     L.cw = L.ch * 9 / 16;
   }
@@ -398,29 +398,24 @@
     X.restore();
   }
 
-  function icon(g, kind, x, y, s) {
-    g.beginPath();
-    if (kind === 0) { g.moveTo(x, y + s * .9); g.bezierCurveTo(x - s * 1.5, y - s * .1, x - s * .8, y - s * 1.1, x, y - s * .35); g.bezierCurveTo(x + s * .8, y - s * 1.1, x + s * 1.5, y - s * .1, x, y + s * .9); g.fill(); }
-    else if (kind === 1) { g.arc(x, y, s * .85, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - s * .7, y + s * .3); g.lineTo(x - s * .8, y + s * 1.15); g.lineTo(x + s * .1, y + s * .7); g.fill(); }
-    else { g.moveTo(x + s, y - s * .05); g.lineTo(x + s * .1, y - s * .85); g.lineTo(x + s * .1, y - s * .35); g.quadraticCurveTo(x - s * .9, y - s * .2, x - s, y + s * .85); g.quadraticCurveTo(x - s * .4, y + s * .2, x + s * .1, y + s * .25); g.lineTo(x + s * .1, y + s * .75); g.closePath(); g.fill(); }
-  }
-  var FEEDS = [['TikTok', CYAN], ['Reels', PURPLE], ['Shorts', RED]];
-  function card(cx, cy, w, rot, ui, feed, alpha) {
-    var h = w * 16 / 9, u = w / 100;
+  /* екран телефона з кліпом; ui — наскільки з'явився інтерфейс площадки (js/feeds.js) */
+  var UI = window.KRALOSAN_FEEDS, GLOW = [CYAN, PURPLE, RED];
+  function card(cx, cy, w, rot, ui, feed, alpha, a, side) { /* side — наскільки екран убік від середини */
+    if (!UI) ui = 0;
+    var post = VID && REC.post || ['1 проти 3 і 1 HP', '#клатч #стрім'];
+    var h = w * 16 / 9, u = w / 100, full = h + (UI ? h * UI.NAV * ui : 0), top = -full / 2;
     X.save(); X.translate(cx, cy); X.rotate(rot); X.globalAlpha = alpha;
-    X.shadowColor = ui ? FEEDS[feed][1] : PURPLE; X.shadowBlur = 40 * D; rr(X, -w / 2, -h / 2, w, h, 7 * u); X.fillStyle = VOID; X.fill(); X.shadowBlur = 0;
-    X.save(); rr(X, -w / 2, -h / 2, w, h, 7 * u); X.clip(); X.drawImage(clip, -w / 2, -h / 2, w, h);
-    if (ui > 0) {
-      X.globalAlpha = alpha * ui; X.fillStyle = '#fff';
-      for (var i = 0; i < 3; i++) icon(X, i, w / 2 - 10 * u, h * .16 + i * 17 * u, 5 * u);
-      X.textAlign = 'left'; X.textBaseline = 'middle'; X.font = '800 ' + 7.4 * u + 'px ' + TXT; X.fillText('@' + NICK, -w / 2 + 7 * u, h / 2 - 13 * u, w * .7);
-      X.fillStyle = 'rgba(255,255,255,.3)'; X.fillRect(-w / 2, h / 2 - 1.6 * u, w, 1.6 * u);
-      X.fillStyle = FEEDS[feed][1]; X.fillRect(-w / 2, h / 2 - 1.6 * u, w * loopT, 1.6 * u);
-      X.font = '800 ' + 7.4 * u + 'px ' + TXT; var tw = X.measureText(FEEDS[feed][0]).width;
-      rr(X, -w / 2 + 6 * u, -h / 2 + 6 * u, tw + 10 * u, 13 * u, 6.5 * u); X.fillStyle = FEEDS[feed][1]; X.fill();
-      X.fillStyle = feed ? '#fff' : VOID; X.fillText(FEEDS[feed][0], -w / 2 + 11 * u, -h / 2 + 12.8 * u);
+    X.shadowColor = ui ? GLOW[feed] : PURPLE; X.shadowBlur = 40 * D; rr(X, -w / 2, top, w, full, 8 * u); X.fillStyle = VOID; X.fill(); X.shadowBlur = 0;
+    X.save(); rr(X, -w / 2, top, w, full, 8 * u); X.clip(); X.drawImage(clip, -w / 2, top, w, h);
+    if (ui > 0) { X.globalAlpha = alpha * ui; X.translate(-w / 2, top); UI.draw(X, feed, w, { nick: NICK, title: post[0], tags: post[1], t: loopT, a: a }); }
+    X.restore();
+    if (ui > 0) { /* корпус телефона */
+      X.globalAlpha = alpha * ui; rr(X, -w / 2 - u, top - u, w + 2 * u, full + 2 * u, 9 * u); X.strokeStyle = '#1C1826'; X.lineWidth = 2.4 * u; X.stroke();
+      rr(X, -w / 2 - 2.2 * u, top - 2.2 * u, w + 4.4 * u, full + 4.4 * u, 10 * u); X.strokeStyle = 'rgba(255,255,255,.3)'; X.lineWidth = 1; X.stroke();
+      if (L.m) X.globalAlpha *= clamp(1 - side * 2.5); /* на телефоні підпис лише під середнім */
+      UI.label(X, feed, 0, full / 2 + 2.2 * u + 20);
     }
-    X.restore(); X.restore();
+    X.restore();
   }
 
   /* ═════ кадр ═════ */
@@ -479,14 +474,20 @@
         X.fillStyle = '#fff'; X.beginPath(); X.arc(cx0, ly, 5, 0, 7); X.arc(cx0 + cropW, ly, 5, 0, 7); X.fill(); X.restore();
       }
     } else {
-      drawClip(build, sub, 1, a);
-      var cw = mix(cropW, L.cw, apart), cyy = mix(L.cy, L.ccy, apart), sideW = L.cw * .84, dx = L.m ? L.cw * .56 : L.cw * .97;
-      dx = Math.min(dx, (Math.min(L.fx, W - L.fx) - sideW / 2 - (L.m ? -W * .06 : 12)));
+      drawClip(build, sub, 1, a, feeds);
+      var cw = mix(cropW, L.cw, apart), cyy = mix(L.cy, L.ccy, apart), sideW = L.cw * .84, dx = L.m ? L.cw * .72 : L.cw * 1.02;
+      if (!L.m) dx = Math.min(dx, Math.min(L.fx, W - L.fx) - sideW / 2 - 16);
       if (feeds > 0) {
-        card(L.fx - dx * feeds, cyy + L.ch * .03 * feeds, sideW, -.07 * feeds, feeds, 0, 1);
-        card(L.fx + dx * feeds, cyy + L.ch * .03 * feeds, sideW, .07 * feeds, feeds, 2, 1);
-      }
-      card(mix(cx0 + cropW / 2, L.fx, apart), cyy, cw, 0, feeds, 1, 1);
+        /* на телефоні три екрани не влазять поруч, тож вони по черзі виходять на середину */
+        var step = L.m ? len * 1.02 / 3 : 0, mid = 1;
+        if (step) mid += ease(seg(replay, step - .3, step + .3)) + ease(seg(replay, step * 2 - .3, step * 2 + .3));
+        [0, 1, 2].map(function (f) { var o = f - mid; while (o < -1.5) o += 3; return [f, o]; })
+          .sort(function (q, z) { return Math.abs(z[1]) - Math.abs(q[1]); })
+          .forEach(function (q) {
+            var o = q[1] * feeds, far = Math.min(1, Math.abs(q[1]));
+            card(L.fx + o * dx, cyy + L.ch * .02 * Math.abs(o), mix(cw, sideW, far), .05 * o, feeds, q[0], clamp((1.5 - Math.abs(q[1])) / .5), a, far);
+          });
+      } else card(mix(cx0 + cropW / 2, L.fx, apart), cyy, cw, 0, 0, 1, 1, a, 0);
     }
     if (!reduce) timeline(p < .27 ? scrub * (PEAK - .02) : PEAK - .02 + T * .02, T > 0 ? out(T) : 0, 1 - seg(p, .5, .58));
   }
