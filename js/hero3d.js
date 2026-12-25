@@ -296,8 +296,10 @@
   }
   function resize() {
     place();
-    W = canvas.clientWidth; H = canvas.clientHeight;
-    if (!W || !H) return;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    /* на телефоні вікно «міняє розмір» щоразу, як ховається адресний рядок: сцена від цього не залежить */
+    if (!w || !h || (w === W && h === H)) return;
+    W = w; H = h;
     /* у блоці на телефоні рендеримо з повною щільністю екрана — так текст на плеєрі чіткіший */
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, stageMode ? 3 : 1.75));
     renderer.setSize(W, H, false);
@@ -398,18 +400,19 @@
     tx += (mx - tx) * Math.min(1, dt * 3);
     ty += (my - ty) * Math.min(1, dt * 3);
 
-    root.rotation.y = tx * .22 + (reduce ? 0 : Math.sin(t * .15) * .06);
-    root.rotation.x = ty * .1;
+    /* на телефоні екран стоїть нерухомо: погойдування там виглядає так, ніби він ширшає і вужчає */
+    root.rotation.y = stageMode ? 0 : tx * .22 + (reduce ? 0 : Math.sin(t * .15) * .06);
+    root.rotation.x = stageMode ? 0 : ty * .1;
     camera.position.y = -scrollK * 2.2;
     camera.position.z = 14 + scrollK * 3;
     camera.lookAt(layoutX * .35, -scrollK * 1.6, 0);
 
     var introS = easeOut(t / 1.4);
-    stream.scale.setScalar(.6 + .4 * introS);
+    stream.scale.setScalar(stageMode ? 1 : .6 + .4 * introS);
     screen.material.opacity = introS;
     badge.material.opacity = introS;
     frame.material.opacity = .9 * introS * (.85 + .15 * Math.sin(t * 3));
-    stream.position.y = Math.sin(t * .7) * .08;
+    stream.position.y = stageMode ? 0 : Math.sin(t * .7) * .08;
     /* кожні 6 с екран перемикається: Twitch → Kick → YouTube */
     if (!reduce) setPlatform(ORDER[Math.floor(t / 6) % ORDER.length]);
 
