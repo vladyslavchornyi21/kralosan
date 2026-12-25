@@ -1,6 +1,6 @@
 /* KRALOSAN — «сторінка як ефір».
-   Скрол мотає запис стріму: 4 години → момент → розріз під 9:16 → три стрічки.
-   Усе малюється в одному canvas; стан повністю визначає прокрутка p (0…1), тож мотати можна в обидва боки. */
+   Відеоанімація, що грає сама, коли блок на екрані: 4 години стріму → момент → розріз під 9:16 → три стрічки, і по колу.
+   Усе малюється в одному canvas; стан повністю визначає p (0…1), а p — час із початку кола (KEYS). Дотик ставить на паузу. */
 (function () {
   'use strict';
   var sec = document.getElementById('live'), cv = document.getElementById('liveCv');
@@ -11,7 +11,7 @@
   var NICK = 'voltage_tv';
 
   /* ═════ справжній запис замість намальованої гри ═════
-     src   — відео 16:9 без звуку, де кожен кадр ключовий (інакше скрол смикатиметься):
+     src   — відео 16:9 без звуку, 6–8 секунд; кожен кадр ключовий, щоб перемотка була точною:
              ffmpeg -i in.mp4 -an -vf scale=1280:720,fps=30 -g 1 -crf 26 -pix_fmt yuv420p -movflags +faststart out.mp4
      cam   — де у кадрі вебка [x, y, ширина, висота] частками кадру; null, якщо її немає
      focus — центр вертикального кадру по ширині, 0…1
@@ -24,32 +24,38 @@
       chat: [['nightowl', '#FF9B9B', 'всім привіт'], ['olya', '#FFD54F', 'яка мапа?'], ['krolik', '#81C784', 'я за чаєм'], ['b0bik', '#C39BFF', 'лол'], ['sasha', '#7FC8FF', 'довго ще?'],
         ['zhenya77', '#FFB74D', 'він у димі!'], ['mr_pixel', '#4FC3F7', 'та не видно ж нічого'], ['nightowl', '#FF9B9B', 'КРІЗЬ ДИМ???'], ['dasha.ua', '#C6FF3D', '%, ЯК?!'], ['vova_tv', '#F48FB1', 'КЛІП! КЛІП!'], ['krolik', '#81C784', 'пропустив усе через чай'], ['mr_pixel', '#4FC3F7', 'ріжте це в тікток']] }
   };
-  var ask = new URLSearchParams(location.search).get('video'), REC = null, VID = null;
+  var ask = new URLSearchParams(location.search).get('video'), REC = null, VID = null, ready = null, failed = false; /* ready — відео завантажилося, VID — грає в цьому колі */
   Object.keys(RECORDS).forEach(function (k) { if (k === ask || (!ask && RECORDS[k].live)) REC = RECORDS[k]; });
   if (REC) {
     var v0 = document.createElement('video');
     v0.muted = true; v0.playsInline = true; v0.loop = true; v0.preload = 'none'; v0.src = REC.src;
-    /* поки відео не готове або не відкрилося, лишається намальована гра */
-    v0.addEventListener('loadeddata', function () { VID = v0; if (reduce) { v0.addEventListener('seeked', still); v0.currentTime = v0.duration * .8; } });
+    v0.addEventListener('loadeddata', function () {
+      ready = v0;
+      if (reduce) { VID = v0; v0.addEventListener('seeked', still); v0.currentTime = v0.duration * .8; }
+    });
+    v0.addEventListener('error', function () { failed = true; });
     /* вантажимо, лише коли глядач наближається до блоку; коротке play() потрібне iPhone, інакше він не віддає кадри */
     var fetchVideo = function () {
       v0.preload = 'auto'; v0.load();
-      if (!reduce) { var pr = v0.play(); if (pr) pr.then(function () { if (!playing) v0.pause(); }).catch(function () {}); }
+      if (!reduce) { var pr = v0.play(); if (pr) pr.then(function () { if (!running) v0.pause(); }).catch(function () {}); }
     };
     if ('IntersectionObserver' in window) {
       var near = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { near.disconnect(); fetchVideo(); } }, { rootMargin: '60% 0px' });
       near.observe(sec);
     } else fetchVideo();
   }
-  /* k — місце в записі 0…1; run — грати самостійно */
-  var playing = false;
-  function seekVideo(k, run) {
-    playing = run;
-    if (reduce) return;
-    if (run) { if (VID.paused) VID.play().catch(function () {}); return; }
-    if (!VID.paused) VID.pause();
-    var at = k * Math.max(0, VID.duration - .05);
-    if (!VID.seeking && Math.abs(VID.currentTime - at) > .02) VID.currentTime = at;
+  /* запис грає сам; at — де він має бути зараз, у секундах. Якщо браузер не дозволив автозапуск, мотаємо кадри вручну */
+  var running = false, RATE = .8;
+  function syncVideo(at, run) {
+    var end = VID.duration - .05;
+    at = Math.min(at, end);
+    if (run && at < end) {
+      if (VID.paused) { VID.playbackRate = RATE; VID.play().catch(function () {}); }
+      if (!VID.seeking && Math.abs(VID.currentTime - at) > (VID.paused ? .03 : .35)) VID.currentTime = at;
+    } else {
+      if (!VID.paused) VID.pause();
+      if (!VID.seeking && Math.abs(VID.currentTime - at) > .06) VID.currentTime = at;
+    }
   }
 
   var VIOLET = '#7C3AED', PURPLE = '#A855F7', LILAC = '#C084FC', CYAN = '#22E1FF', VOLT = '#C6FF3D', RED = '#FF3B5C', VOID = '#07040F';
@@ -419,16 +425,18 @@
 
   /* ═════ кадр ═════ */
   var loopT = 0;
-  function draw(p, a) {
+  function draw(p, a, tm) { /* tm — секунди від початку кола */
     X.setTransform(D, 0, 0, D, 0, 0); X.clearRect(0, 0, W, H);
     var scrub = seg(p, 0, .27), T = seg(p, .27, .46);          /* мотаємо → клатч */
     var laser = seg(p, .47, .53), apart = ease(seg(p, .53, .63)); /* різ → половинки розлітаються */
     var build = ease(seg(p, .57, .68)), sub = seg(p, .64, .71), feeds = out(seg(p, .75, .87));
     var hype = T > .22 ? 1 : 0;
-    /* у фіналі кліп програється по колу */
-    loopT = (a % 5) / 5;
-    var gT = feeds > .5 && !reduce ? loopT * 1.12 : T;
-    if (VID) { seekVideo(scrub * .45 + T * .55, feeds > .5); if (feeds > .5) loopT = VID.currentTime / VID.duration; }
+    /* у фіналі кліп програється ще раз */
+    var replay = tm === undefined ? 0 : Math.max(0, tm - REPLAY), again = replay > 0;
+    var len = VID ? VID.duration / RATE : 5.4;
+    loopT = again ? (replay % len) / len : tm === undefined ? .6 : 0;
+    var gT = again ? loopT * 1.12 : T;
+    if (VID && !reduce) syncVideo(again ? loopT * VID.duration : (scrub * .45 + T * .55) * VID.duration, running);
     drawGame(clamp(gT), a + scrub * 40);
 
     /* світло за плеєром */
@@ -483,21 +491,50 @@
     if (!reduce) timeline(p < .27 ? scrub * (PEAK - .02) : PEAK - .02 + T * .02, T > 0 ? out(T) : 0, 1 - seg(p, .5, .58));
   }
 
-  /* ═════ скрол ═════ */
-  var cur = -1, target = 0, raf = 0, visible = false, t0 = performance.now(), prev = t0;
-  function read() { var b = sec.getBoundingClientRect(); target = clamp(-b.top / Math.max(1, b.height - H)); }
+  /* ═════ час ═════ */
+  /* [секунда, p]: перші дві ділянки йдуть у темпі запису, далі — розріз і стрічки */
+  var KEYS, REPLAY, TOTAL;
+  function plan() {
+    var n = VID ? VID.duration / RATE : 7.6;
+    KEYS = [[0, 0], [n * .45, .27], [n, .46], [n + .3, .47], [n + 1.2, .53], [n + 2.2, .63], [n + 3.5, .72], [n + 4.3, .75], [n + 5.3, .87], [n + 5.8, 1]];
+    REPLAY = n + 4.8; TOTAL = REPLAY + n * 1.02;
+  }
+  function pos(s) {
+    for (var i = 1; i < KEYS.length; i++) if (s < KEYS[i][0]) return mix(KEYS[i - 1][1], KEYS[i][1], (s - KEYS[i - 1][0]) / (KEYS[i][0] - KEYS[i - 1][0]));
+    return 1;
+  }
+  var time = -1, wait = 0, paused = false, enough = false, raf = 0, visible = false, t0 = performance.now(), prev = t0;
+  var btn = sec.querySelector('.live-play');
   function caption(p) {
-    var n = p < .27 ? 0 : p < .485 ? 1 : p < .74 ? 2 : 3;
+    var n = p < .27 ? 0 : p < .465 ? 1 : p < .74 ? 2 : 3;
     caps.forEach(function (c, i) { c.classList.toggle('on', i === n); c.classList.toggle('past', i < n); });
   }
   function loop(now) {
     raf = 0; if (!visible || document.hidden) return;
-    read();
     var dt = Math.min(.1, (now - prev) / 1000); prev = now;
-    cur = cur < 0 ? target : cur + (target - cur) * (1 - Math.exp(-dt * 12));
-    caption(cur); draw(cur, (now - t0) / 1000);
+    running = enough && !paused;
+    if (time < 0) { /* нове коло: трохи чекаємо на відео, а як його немає — намальована гра */
+      wait += dt;
+      if (REC && !ready && !failed && wait < 4) { raf = requestAnimationFrame(loop); return; }
+      VID = ready; plan(); time = 0;
+    } else if (running) time += dt;
+    if (time >= TOTAL) { time = 0; VID = ready; plan(); }
+    var p = pos(time);
+    caption(p); draw(p, (now - t0) / 1000, time);
+    /* м'який перехід між колами */
+    var veil = Math.max(1 - time / .4, 1 - (TOTAL - time) / .4);
+    if (veil > 0) { X.globalAlpha = Math.min(1, veil); X.fillStyle = VOID; X.fillRect(0, 0, W, H); X.globalAlpha = 1; }
+    if (paused) { /* на паузі — значок посередині кадру */
+      var qx = p < .5 ? L.cx : L.fx, qy = p < .5 ? L.cy : L.ccy;
+      X.beginPath(); X.arc(qx, qy, 34, 0, 7); X.fillStyle = 'rgba(7,4,15,.75)'; X.fill();
+      X.beginPath(); X.moveTo(qx - 9, qy - 14); X.lineTo(qx + 16, qy); X.lineTo(qx - 9, qy + 14); X.closePath(); X.fillStyle = '#fff'; X.fill();
+    }
     raf = requestAnimationFrame(loop);
   }
+  if (btn && !reduce) btn.addEventListener('click', function () {
+    paused = !paused;
+    btn.setAttribute('aria-label', paused ? 'Відтворити анімацію' : 'Поставити анімацію на паузу');
+  });
   function still() { draw(1, 2.6); }
   window.addEventListener('resize', function () {
     /* на телефоні адресний рядок змінює лише висоту вікна: canvas від цього не залежить */
@@ -510,9 +547,15 @@
   var start = function () {
     if (reduce) { still(); return; }
     var wake = function () { if (visible && !document.hidden && !raf) { prev = performance.now(); raf = requestAnimationFrame(loop); } };
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (!visible) { cur = -1; if (VID) VID.pause(); } wake(); }).observe(sec);
-    else { visible = true; wake(); }
-    document.addEventListener('visibilitychange', wake);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) {
+      var e = en[en.length - 1];
+      visible = e.isIntersecting;
+      enough = e.intersectionRatio >= .45; /* час іде, лише коли сцену справді видно */
+      if (!visible) { time = -1; wait = 0; running = false; if (ready) ready.pause(); }
+      wake();
+    }, { threshold: [0, .45] }).observe(sec);
+    else { visible = enough = true; wake(); }
+    document.addEventListener('visibilitychange', function () { if (document.hidden && ready) ready.pause(); wake(); });
   };
   if (document.fonts && document.fonts.load) {
     Promise.all(['400 40px "Dela Gothic One"', '800 16px Manrope', '700 13px "JetBrains Mono"'].map(function (f) { return document.fonts.load(f, 'Абв'); })).then(start, start);
